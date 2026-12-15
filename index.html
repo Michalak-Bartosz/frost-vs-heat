@@ -326,10 +326,10 @@
                     <button 
                         type="button" 
                         id="sampleBtn"
-                        class="text-xs sm:text-sm text-slate-500 hover:text-sky-600 font-medium inline-flex items-center gap-1.5 transition self-start sm:self-auto py-1 cursor-pointer"
+                        class="text-xs sm:text-sm text-slate-500 hover:text-sky-600 font-medium inline-flex items-center gap-1.5 transition self-start sm:self-auto py-1 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:text-slate-500"
                     >
-                        <i data-lucide="shuffle" class="w-4 h-4"></i>
-                        Wstaw przykładowy cytat Mroza
+                        <i data-lucide="shuffle" class="w-4 h-4 shrink-0"></i>
+                        <span id="sampleBtnText">Wstaw przykładowy cytat Mroza</span>
                     </button>
 
                     <button 
@@ -454,10 +454,106 @@
         ];
 
         const sampleMrozQuotes = [
+            'Odczekał tyle ile należało odczekać.',
+            '– Jak się czujesz? – Mniej więcej jak Magda Gessler w dworcowym barze. – Czyli? – Widzę cały ogrom roboty, ale nie mam zamiaru jej wykonywać.',
+            'Był winny jak ocet. Bez dwóch zdań.',
+            'Władowaliście się w moje życie jak Putin do Ukrainy.',
+            'To wszystko jest dla mnie niepojęte, a jednocześnie całkowicie zrozumiałe.',
             'Spojrzał na nią wzrokiem pełnym pustki, choć jego oczy mówiły wszystko.',
             'Strzelił w Jarka, ale trafił 10 metrów dalej',
             'Milczenie między nimi było tak gęste, że można by je kroić tępym nożem.',
-            'Uśmiechnął się chłodno, jakby właśnie podpisał wyrok na samego siebie.'
+            'Uśmiechnął się chłodno, jakby właśnie podpisał wyrok na samego siebie.',
+            'Kiedy życie rzuca Ci kłody pod nogi, zacznij budować z nich schody. Zajdziesz wysoko.',
+            'Kiedy walczysz ze świniami, czasem trzeba wejść do koryta.',
+            '– Wypadło mi coś. – Najwyraźniej. Mózg.',
+            '– Macie przesrane – ciągnął Kordian. – Zaraz zjawią się tutaj ABW, CBŚ i wszelkie inne agencje, od których można utworzyć skrót. Łącznie z ZUS-em, a oni są najgorsi.',
+            'Do sądu przychodzi się po wyrok, a nie po sprawiedliwość.',
+            'Pesymista chodzi ze spuszczoną głową i nie widzi, co przed nim. Optymista ją zadziera, więc ostateczny rezultat jest taki sam.',
+            'Gasić obecne pożary, potem przejmować się tymi, które dopiero wybuchną.',
+            'Nie wiesz, że ludzie nie posiadają sekretów? To one posiadają ich.',
+            '– Te futueo et caballum tuum. – Nie wiem, co to znaczy. – W wolnym tłumaczeniu? Cóż, po polsku nie brzmi tak wzniośle. Pierdolę ciebie i konia, na którym jeździsz.',
+            '– Mamihlapinatapai – wyrecytowała bez zająknięcia Chyłka. Tego się nie spodziewał.',
+            '– On coś ma – dodał Kordian. – Owszem, ma. Przejebane.',
+            'Prawda nie może być "że". Prawda jest prawdą. Nie ma wersji, odmian ani wariantów.',
+            'Ciąża jest jak awans w pracy. Nigdy nie wiesz, ile razy trzeba dać dupy, żeby doszła do skutku.',
+            'Po prostu nigdy nie wyszedłem dobrze na ufności.',
+            '– Wyglądasz jak dzikus – ocenił. – Mogłem zabrać Ci golarkę. Komisarz wzruszył ramionami. – Teraz jest taka moda, na drwala. – Chyba na menela.',
+            'Lepiej było nieco zakłamać rzeczywistość niż ugiąć się pod jej ciężarem.',
+            'Wrzuciła komórkę do torebki i aplikantowi przemknęło przez myśl, że ta zaginęła gdzieś w odmętach tego tunelu czasoprzestrzennego.',
+            '– To dziecko to wcielone zło – oznajmiła pani Swietłana. – Gasi światło za każdym razem, jak podchodzę. Potem udaje, że śpi.',
+            '– Nie czuję się bynajmniej jak istota ludzka, ale jak pieprzone widmo.',
+            'Im bliżej jesteś klienta, tym dalej jesteś od wygrania sprawy.',
+            '– Nie wierz we wszystko, co widzisz w internecie – poradziła mu Chyłka. – Minęły już czasy, kiedy najmniej wiarygodna była tam prognoza pogody.',
+            'Japończycy muszą wszystko nazwać, szczególnie te ich surowe ryby… ale też ludzi, którzy odchodzą na łono Abrahama, a potem przez lata nikt nie odkrywa trupa.',
+            '– Wciąż nie mogę cię rozgryźć – rzuciła. – To chyba niezbyt dobry z ciebie prokurator.',
+            '– Fakty to tylko ustalony przez kogoś, utrwalony stan rzeczy. – Ale nie mam teraz czasu na takie dysputy. Mamy tu prawdziwą gównoburzę, jeślibyś nie wiedział.',
+            '– Niepokoi mnie jedna rzecz – odezwał się w końcu Oryński. – Nie martw się, Zordon. Starożytni Grecy twierdzili, że małe penisy to powód do dumy.',
+            '– Róże na górze, fiołki na dole… kocham cię tak, że ja pierdolę?',
+            '– Milczenie jest złotem – kontynuował Seweryn. – Ale tylko do momentu, kiedy ma się dzieci. Wtedy staje się najbardziej przerażającą rzeczą pod słońcem.',
+            '– Grilluje pani kiełbasę wyborczą jak prawdziwy Master Chef politycznego populizmu.',
+            '– Nie każdy muzułmanin to terrorysta, panie inspektorze. – Ale każdy terrorysta to muzułmanin, Forst.',
+            '– Naprawdę chcesz poświęcić dla niej wszystko? – odezwał się w końcu. – Jeśli musi się mnie pan o to pytać, to przypuszczam, że nigdy pan tak naprawdę nikogo nie kochał.',
+            'Było coś pięknego w tym, że kiedy dwoje ludzi darzyło się miłością, nawet obelgi nie były obelgami – stawały się pieszczotami.',
+            '– Nie możesz czasem jakoś milej? – Zgasnę bez ciebie jak pet w popielniczce – odparła. – To najwięcej, na co możesz liczyć.',
+            'W poprzednich wyglądałam, jakbym po pijaku zawinęła się w firankę, a w aktualnej, jakbym włożyła na siebie ozdobny biały klosz.',
+            '– A jak ci powiem, że nie mogłem bez ciebie żyć? I że nie mogłem bez ciebie spać, oddychać i… – Ale jeść to ty mogłeś bez problemu.',
+            '– Skasowali moje, kurwa, bmw! – ryknęła tak głośno, że mogłaby obudzić całe Śródmieście.',
+            '– Jak ich dorwę… przysięgam, Kormak, przysięgam, zesrają się na kwadratowo.',
+            '– Ty masz karną godzinę niepalenia za dokonanie zaboru iks piątki. – Zwróciłem ją w niepogorszonym stanie.',
+            '– Jeśli prowadziłeś jak zwykle, to z pewnością poniosła straty moralne.',
+            '– A nie wydaje ci się, że starasz się wrócić do świata, który już nie istnieje? Chyłka podniosła się i spojrzała na niego z góry. – Jeśli będzie trzeba, stworzę go na nowo.',
+            'Im mniej powie, tym więcej się dowie.',
+            '– No? Mów, Edmund. Masz jakąś koncepcję? – Być może. – A ja być może noszę w dupie noże – odparł nadinspektor.',
+            'Wszystko można udowodnić, jeśli ma się odpowiednio dużo kreatywności.',
+            'Jeśli liczba lajków pod odpowiedzią świadczy o jej prawdziwości, to jest to nie kto inny jak Nergal ćwiczący przed następnym koncertem.',
+            'Wychodzę z założenia, że w świecie, w którym łatwiej o darmowe Wi-Fi, niż o darmowe jedzenie, każdy może zabijać się w sposób, jaki uzna za najgłupszy.',
+            'Jego ojciec mawiał, że migrena jest jak piła łańcuchowa, która rżnie człowiekowi mózg tuż za oczami.',
+            'Nigdy nie można być pewnym, ile prawdy tkwi w zarzutach. Jakichkolwiek.',
+            'Wyciągnął papierosa z nadzieją, że nikotyna pobudzi odpowiednie receptury w mózgu.',
+            '– Jesteś szalony – powiedziała. – Nie pierwszy raz to słyszę. I mam nadzieję, że nie ostatni.',
+            '– Nie tylko wywalą cię z roboty, ale i pójdziesz siedzieć. Wiesz o tym? – Prędzej Putin odda Krym.',
+            'Lepiej nadać złu jakieś miano. Wydaje się wtedy mniej straszne.',
+            '– Logika podpowiada, że morderca realizuje urojoną misję. – Być może, pani Spock. – Jeśli nie znasz Spocka, nie ma już dla ciebie ratunku.',
+            'Nie ma co się martwić na zapas. Będziemy gasić pożary, jak wybuchną.',
+            '– Inspektor się za nami wstawił? – Bynajmniej – odparł Bieszyński z uśmiechem. – Proponował, by Forsta ubić w jakiejś ciemnej uliczce.',
+            '– Dobra, skończmy to pierdolenie – zaproponowała wreszcie. – Jest jednostronne.',
+            '– Masz jakiś plan? – Bić kurwy i złodziei.',
+            '– Idziesz? – zapytała Joanna, spoglądając na opierającego się o samochód towarzysza. – Czy będziesz tak wisiał jak ptasie gówno na gzymsie?',
+            'Trzeba skonkretyzować wroga. Dzięki temu staje się mniej straszny, a bardziej realny.',
+            'Masz tempo jak krzyżówka genetyczna żółwia ze ślimakiem, Zordon.',
+            '– Prawdziwy facet ma mieć instynkt łowcy, rozumiesz? – Potrafię zapolować na porządną promocję w Subwayu.',
+            'Kordian przypomniał sobie jedną z wielu mądrości Piłsudskiego: balansujcie, dopóki się da, a gdy się już nie da, podpalajcie świat.',
+            'Może założymy swoją? O nie, czekaj, wcześniej staniemy przed ołtarzem, ty przybierzesz moje nazwisko i będziemy mieć na szyldzie "Chyłka & Chyłka".',
+            'Słyszałam, że najchętniej wybierane przez więźniów są lektury spod pióra E.L. James.',
+            '– Ciekawi mnie, ilu facetów oprócz mnie widziało to miejsce. – Niewielu. Większość swoich ofiar załatwiam poza domem.',
+            '– Jak mawia mój syn: koks, dziwki i… cholera, tego ostatniego zapomniałem. – Twój syn ma czternaście lat.',
+            'Kobieta potrafi zabijać sprawnie, jak mężczyzna. Może nawet sprawniej. Jest uważniejsza, bardziej wytrzymała…',
+            'Umiejętnie zastosowana pauza jest jedną z najgroźniejszych broni.',
+            'Miłość jest zamkiem, kombinacją, która cały czas się zmienia i sprawia, że zamek nie rdzewieje.',
+            'Koniec końców na pogrzebie gorzej ma więc ten, który przemawia, niż ten, który wyleguje się w trumnie.',
+            'Jeśli coś nie mieści się w głowie, trzeba mieć to w dupie.',
+            '– Poczekaj, dopiero wstałam – rzuciła. – Najpierw kawa, potem życie.',
+            'Im więcej czasu minie, tym lepiej będę cię pamiętał. Bo tym bardziej będzie mi cię brakowało.',
+            'Kropla nienawiści wystarczy, by zagasić najgorętsze uczucie.',
+            'Życie jest straszne, umieranie jest straszne. Śmierć nie.',
+            'Samym swoim jestestwem zasługujesz na to, żeby słońce ustąpiło ci miejsca na nieboskłonie.',
+            '– Różni się od innych tylko tym, że przyjmujesz go w formie płynnej i że uzależnieniem od niego możesz chwalić się na Facebooku, wrzucając zdjęcia ze Starbucksa.',
+            'Na górze róże, na dole kuweta, adoptuj kota, rzuć faceta.',
+            '– Jakiś update? – Taki, że musisz wreszcie przestać używać głowy wyłącznie jako pojemnika na zęby.',
+            '– Wiesz co myślę, kiedy na ciebie patrzę? – Że gdybyś zeżarł cały kubeł śmieci, byłby to ewidentny przykład kanibalizmu.',
+            '– Chciałabyś teraz się przytulić, co? – Że mam niespodziewaną potrzebę kontaktu fizycznego z określonym przedstawicielem tego samego gatunku.',
+            '– Czuć od Ciebie alkoholem – zauważył. – A od Ciebie moralną zgnilizną i intelektualnym rozpadem, ale nie wypominam Ci tego.',
+            '– Podziwiam, że aż tak was pojebało – rzucił po chwili Kormak.',
+            'Takie zaślepienie występuje tylko w dwóch przypadkach. Albo w prawdziwej miłości, albo w chorobie umysłowej.',
+            '– Nie mam nic przeciwko szybkiej jeździe, ale niekoniecznie, kiedy za kierownicą siedzi ktoś, kto na co dzień jeździ daihatsu.',
+            'Nawigacja pokazuje, że będziemy za godzinę piętnaście. Ale przy tej prędkości spodziewałbym się jeszcze góra czterdziestu pięciu minut. Albo wieczności.',
+            '– A jak ci powiem, że nie mogłem bez ciebie żyć? – Ale oddychać to chyba mogłeś.',
+            '– Cierpisz na deficyt dobrej ścieżki dźwiękowej, co? – rzucił. – Deficyt… ciebie…',
+            'Weszła do pokoju z miną osoby, która właśnie wygrała w totka i zaraz go zgubi.',
+            'Patrzył na nią tak, jakby próbował przypomnieć sobie pin do własnego konta.',
+            'Zrobił krok w tył, bo uznał, że logika w tej rozmowie dawno już wyjechała na urlop.',
+            '– Nie udawaj mądrego – mruknęła. – Przecież oboje wiemy, że to boli.',
+            'Czasem jedynym wyjściem z sytuacji bez wyjścia jest wejście w jeszcze gorszą.'
         ];
 
         let quotes = [];
@@ -1183,26 +1279,101 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
             }
         });
 
-        // Insert Random Sample Quote
-        let lastSampleIndex = -1;
+        // Insert Random Sample Quote (remembering drawn indices, no repeats)
+        const DRAWN_SAMPLES_KEY = 'remigiusz_mroz_drawn_samples_v1';
+        const EXHAUSTED_SAMPLE_LABEL = 'Wykorzystano już wszystkie 100 cytatów Mroza — brak kolejnych do wylosowania';
+        const sampleBtnText = document.getElementById('sampleBtnText');
+        let drawnSampleIndices = [];
+
+        function loadDrawnSamples() {
+            try {
+                const raw = localStorage.getItem(DRAWN_SAMPLES_KEY);
+                if (!raw) {
+                    drawnSampleIndices = [];
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                    const validSet = new Set(
+                        parsed.filter((idx) => Number.isInteger(idx) && idx >= 0 && idx < sampleMrozQuotes.length)
+                    );
+                    drawnSampleIndices = Array.from(validSet);
+                } else {
+                    drawnSampleIndices = [];
+                }
+            } catch (err) {
+                console.warn('Nie udało się wczytać historii wylosowanych cytatów:', err);
+                drawnSampleIndices = [];
+            }
+        }
+
+        function saveDrawnSamples() {
+            try {
+                localStorage.setItem(DRAWN_SAMPLES_KEY, JSON.stringify(drawnSampleIndices));
+            } catch (err) {
+                console.warn('Nie udało się zapisać historii wylosowanych cytatów:', err);
+            }
+        }
+
+        function updateSampleButtonState() {
+            const drawnSet = new Set(drawnSampleIndices);
+            const remainingIndices = sampleMrozQuotes
+                .map((_, idx) => idx)
+                .filter((idx) => !drawnSet.has(idx));
+
+            if (remainingIndices.length === 0) {
+                sampleBtn.disabled = true;
+                sampleBtn.classList.remove('text-slate-500', 'hover:text-sky-600');
+                sampleBtn.classList.add('text-amber-700', 'font-semibold');
+                if (sampleBtnText) {
+                    sampleBtnText.textContent = EXHAUSTED_SAMPLE_LABEL;
+                } else {
+                    sampleBtn.textContent = EXHAUSTED_SAMPLE_LABEL;
+                }
+            } else {
+                sampleBtn.disabled = false;
+                sampleBtn.classList.remove('text-amber-700', 'font-semibold');
+                sampleBtn.classList.add('text-slate-500', 'hover:text-sky-600');
+                const label = `Wstaw przykładowy cytat Mroza (pozostało: ${remainingIndices.length}/${sampleMrozQuotes.length})`;
+                if (sampleBtnText) {
+                    sampleBtnText.textContent = label;
+                } else {
+                    sampleBtn.textContent = label;
+                }
+            }
+        }
+
         sampleBtn.addEventListener('click', () => {
-            let randomIndex;
-            do {
-                randomIndex = Math.floor(Math.random() * sampleMrozQuotes.length);
-            } while (randomIndex === lastSampleIndex && sampleMrozQuotes.length > 1);
-            
-            lastSampleIndex = randomIndex;
-            mrozInput.value = sampleMrozQuotes[randomIndex];
+            const drawnSet = new Set(drawnSampleIndices);
+            const remainingIndices = sampleMrozQuotes
+                .map((_, idx) => idx)
+                .filter((idx) => !drawnSet.has(idx));
+
+            if (remainingIndices.length === 0) {
+                updateSampleButtonState();
+                return;
+            }
+
+            const pickPos = Math.floor(Math.random() * remainingIndices.length);
+            const chosenIndex = remainingIndices[pickPos];
+            drawnSampleIndices.push(chosenIndex);
+            saveDrawnSamples();
+
+            mrozInput.value = sampleMrozQuotes[chosenIndex];
             mrozInput.focus();
+            updateSampleButtonState();
         });
 
-        // Reset to Default Quotes
+        // Reset to Default Quotes (and reset drawn sample history)
         resetBtn.addEventListener('click', () => {
             quotes = [...initialQuotes];
+            drawnSampleIndices = [];
             saveQuotes();
+            saveDrawnSamples();
+            updateSampleButtonState();
             renderQuotes();
             hideStatus();
-            showToast('Przywrócono domyślną listę cytatów.');
+            showToast('Przywrócono domyślną listę cytatów i pulę losowań.');
         });
 
         // Generate Ambient Snowflakes (Left Half) & Fire Embers (Right Half)
@@ -1242,6 +1413,8 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
         // Initialize App
         initAmbientEffects();
         loadQuotes();
+        loadDrawnSamples();
+        updateSampleButtonState();
         renderQuotes();
         detectAndInitAI();
     </script>
