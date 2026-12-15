@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remigiusz Mróz vs Remigiusz Upał</title>
+    <!-- Custom Ice & Fire SVG Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='50%25' stop-color='%231e1b4b'/%3E%3Cstop offset='100%25' stop-color='%23ea580c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cg stroke='%237dd3fc' stroke-width='3' stroke-linecap='round'%3E%3Cline x1='20' y1='18' x2='20' y2='46'/%3E%3Cline x1='9' y1='25' x2='31' y2='39'/%3E%3Cline x1='31' y1='25' x2='9' y2='39'/%3E%3C/g%3E%3Cpath d='M45 16c4 7 11 11 11 20 0 7-5 12-12 12s-11-5-11-11c0-4 2-7 5-10 0 4 3 6 5 6 0-6 2-11 2-17z' fill='%23fb923c'/%3E%3Cpath d='M45 27c2 4 5 6 5 11 0 4-3 6-6 6s-5-3-5-6c0-2 1-4 3-5 0 2 1 3 2 3 0-3 1-6 1-9z' fill='%23fef08a'/%3E%3C/svg%3E">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        mroz: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        upal: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            200: '#fed7aa',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            800: '#9a3412',
+                            900: '#7c2d12',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Atmospheric Ice & Fire Keyframes and Effects */
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-8vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.95;
+            }
+            85% {
+                opacity: 0.85;
+            }
+            100% {
+                transform: translateY(108vh) translateX(28px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes emberRise {
+            0% {
+                transform: translateY(0) translateX(0) scale(0.7) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            35% {
+                transform: translateY(-35vh) translateX(24px) scale(1.25) rotate(12deg);
+                opacity: 1;
+            }
+            70% {
+                transform: translateY(-75vh) translateX(-20px) scale(0.95) rotate(-15deg);
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(-115vh) translateX(16px) scale(0.35) rotate(25deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes emberFlicker {
+            0%, 100% {
+                filter: brightness(1) drop-shadow(0 0 6px #f97316) drop-shadow(0 0 14px #dc2626);
+            }
+            50% {
+                filter: brightness(1.45) drop-shadow(0 0 10px #fde047) drop-shadow(0 0 22px #ea580c);
+            }
+        }
+
+        @keyframes firePulse {
+            0%, 100% {
+                box-shadow: 0 4px 24px rgba(234, 88, 12, 0.35), inset 0 0 24px rgba(220, 38, 38, 0.22);
+            }
+            50% {
+                box-shadow: 0 6px 34px rgba(220, 38, 38, 0.5), inset 0 0 32px rgba(249, 115, 22, 0.35);
+            }
+        }
+
+        @keyframes frostShimmer {
+            0%, 100% {
+                box-shadow: 0 4px 24px rgba(2, 132, 199, 0.3), inset 0 0 24px rgba(56, 189, 248, 0.35);
+            }
+            50% {
+                box-shadow: 0 6px 34px rgba(14, 165, 233, 0.45), inset 0 0 32px rgba(125, 211, 252, 0.55);
+            }
+        }
+
+        .ice-glow-text {
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.9), 0 0 42px rgba(2, 132, 199, 0.7);
+        }
+
+        .fire-glow-text {
+            text-shadow: 0 0 20px rgba(249, 115, 22, 0.95), 0 0 42px rgba(220, 38, 38, 0.75);
+        }
+
+        .frost-panel {
+            background: linear-gradient(145deg, #bae6fd 0%, #7dd3fc 45%, #e0f2fe 100%);
+            animation: frostShimmer 5s ease-in-out infinite;
+        }
+
+        .fire-panel {
+            background: linear-gradient(215deg, #fed7aa 0%, #fdba74 45%, #fecaca 100%);
+            animation: firePulse 3.8s ease-in-out infinite;
+        }
+
+        .snowflake-particle {
+            position: fixed;
+            top: -5vh;
+            color: #0284c7;
+            user-select: none;
+            pointer-events: none;
+            z-index: 1;
+            text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 12px rgba(14, 165, 233, 0.7);
+            animation: snowfall linear infinite;
+        }
+
+        .ember-particle {
+            position: fixed;
+            bottom: -24px;
+            border-radius: 50% 50% 50% 0;
+            background: radial-gradient(circle at 35% 35%, #fef9c3 0%, #facc15 30%, #f97316 65%, #dc2626 100%);
+            box-shadow: 0 0 8px 2px rgba(251, 146, 60, 0.95), 0 0 18px 5px rgba(220, 38, 38, 0.8);
+            user-select: none;
+            pointer-events: none;
+            z-index: 1;
+            animation: emberRise linear infinite, emberFlicker 0.9s ease-in-out infinite;
+        }
+
+        .ember-glow-base {
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            width: 52%;
+            height: 140px;
+            background: radial-gradient(ellipse at bottom, rgba(234, 88, 12, 0.35) 0%, rgba(220, 38, 38, 0.15) 50%, transparent 80%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .thermal-divider {
+            background: linear-gradient(90deg, #0369a1 0%, #0ea5e9 30%, #a855f7 50%, #f97316 70%, #b91c1c 100%);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-r from-sky-300 via-indigo-100 to-orange-300 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-amber-300 selection:text-amber-950 relative overflow-x-hidden">
+
+    <!-- Ambient Ice & Fire Particles Layer -->
+    <div id="ambientParticles" class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+        <div class="ember-glow-base"></div>
+    </div>
+
+    <!-- Header Section -->
+    <header class="relative overflow-hidden bg-gradient-to-r from-sky-950 via-slate-900 to-red-950 text-white shadow-xl border-b border-white/10 z-10">
+        <!-- Frost & Flame Edge Accents in Header -->
+        <div class="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-cyan-500/20 to-transparent pointer-events-none"></div>
+        <div class="absolute inset-y-0 right-0 w-1/3 bg-gradient-to-l from-orange-500/25 to-transparent pointer-events-none"></div>
+
+        <div class="max-w-6xl mx-auto px-4 py-10 sm:py-14 relative z-10 text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-medium tracking-wider uppercase mb-4 text-slate-100 shadow-sm">
+                <i data-lucide="thermometer-snowflake" class="w-3.5 h-3.5 text-sky-300"></i>
+                <span>-20°C vs +45°C • Literackie Uniwersum Skrajności</span>
+                <i data-lucide="flame" class="w-3.5 h-3.5 text-orange-400"></i>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-serif font-bold tracking-tight mb-4 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5">
+                <span class="text-sky-200 ice-glow-text flex items-center gap-2">
+                    <i data-lucide="snowflake" class="w-8 h-8 sm:w-10 sm:h-10 text-cyan-300 animate-pulse"></i>
+                    Remigiusz Mróz
+                </span>
+                <span class="text-sm sm:text-xl font-sans font-bold px-3.5 py-1 rounded-xl bg-gradient-to-r from-sky-500/30 via-white/15 to-orange-500/30 border border-white/20 text-white shadow-inner">VS</span>
+                <span class="text-orange-200 fire-glow-text flex items-center gap-2">
+                    Remigiusz Upał
+                    <i data-lucide="flame" class="w-8 h-8 sm:w-10 sm:h-10 text-orange-400 animate-pulse"></i>
+                </span>
+            </h1>
+            <p class="max-w-2xl mx-auto text-slate-200/90 text-sm sm:text-base leading-relaxed">
+                Po lewej stronie kultowe, mrożące krew w żyłach (i wywołujące uśmiech) złote myśli króla polskiego kryminału. Po prawej – ich absolutne, rozpalone do czerwoności przeciwieństwa stworzone przez jego ognistego brata bliźniaka.
+            </p>
+        </div>
+        <!-- Decorative background blobs -->
+        <div class="absolute top-0 left-0 w-80 h-80 bg-cyan-400/25 rounded-full blur-3xl -translate-x-1/3 -translate-y-1/3 pointer-events-none"></div>
+        <div class="absolute bottom-0 right-0 w-80 h-80 bg-orange-500/30 rounded-full blur-3xl translate-x-1/3 translate-y-1/3 pointer-events-none"></div>
+        <!-- Thermal Horizon Bar -->
+        <div class="h-1 w-full thermal-divider"></div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8 sm:py-12 relative z-10">
+
+        <!-- Add New Quote Section -->
+        <section class="relative bg-gradient-to-r from-sky-100/95 via-slate-100/95 to-orange-100/95 backdrop-blur-md rounded-2xl shadow-lg border border-white/60 p-5 sm:p-7 mb-10 transition-all overflow-hidden">
+            <!-- Subtle Ice-to-Fire Top Border -->
+            <div class="absolute top-0 inset-x-0 h-1.5 thermal-divider"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="pen-tool" class="w-5 h-5 text-sky-600"></i>
+                    Dodaj nowy cytat Remigiusza Mroza
+                </h2>
+                <div id="aiEngineBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                    <i data-lucide="cpu" class="w-3.5 h-3.5 text-slate-500"></i>
+                    <span>Sprawdzanie silnika AI...</span>
+                </div>
+            </div>
+
+            <!-- Optional Fallback Panel (shown only when Gemini Nano is unavailable) -->
+            <div id="fallbackConfig" class="hidden mb-4 p-4 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs sm:text-sm text-amber-900 space-y-3">
+                <div class="flex items-start gap-2.5">
+                    <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                    <div>
+                        <p class="font-semibold">Twoja przeglądarka nie obsługuje wbudowanego Gemini Nano (działa w Chrome na PC).</p>
+                        <p class="text-amber-800/90 mt-0.5">Możesz wkleić darmowy klucz API z Google AI Studio (zapisze się tylko w Twojej przeglądarce) lub ręcznie dopisać cytat Upała poniżej.</p>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input 
+                        type="password" 
+                        id="apiKeyInput" 
+                        placeholder="Opcjonalny klucz Gemini API (AIza...)" 
+                        class="flex-grow rounded-lg border border-amber-300 bg-white px-3 py-2 text-slate-800 placeholder-slate-400 focus:border-amber-500 outline-none text-xs sm:text-sm"
+                    >
+                    <button 
+                        type="button" 
+                        id="saveKeyBtn"
+                        class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-medium transition cursor-pointer shrink-0"
+                    >
+                        Zapisz klucz
+                    </button>
+                </div>
+            </div>
+
+            <form id="quoteForm" class="space-y-4">
+                <div>
+                    <label for="mrozInput" class="sr-only">Treść cytatu Remigiusza Mroza</label>
+                    <textarea 
+                        id="mrozInput" 
+                        rows="3" 
+                        placeholder="Wpisz cytat Remigiusza Mroza (np. „Spojrzał na nią wzrokiem pełnym pustki, choć jego oczy mówiły wszystko.”)..." 
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 placeholder-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition resize-y text-sm sm:text-base"
+                        required
+                    ></textarea>
+                </div>
+
+                <!-- Optional Manual Upal Input (shown if neither Nano nor Cloud API key is available) -->
+                <div id="manualUpalWrapper" class="hidden">
+                    <label for="manualUpalInput" class="block text-xs font-medium text-orange-800 mb-1">
+                        Twoja wersja Remigiusza Upała (wpisz ręcznie lub podaj klucz API wyżej, aby wygenerować automatycznie):
+                    </label>
+                    <textarea 
+                        id="manualUpalInput" 
+                        rows="2" 
+                        placeholder="Wpisz gorące przeciwieństwo od Remigiusza Upała..." 
+                        class="w-full rounded-xl border border-orange-300 bg-orange-50/30 px-4 py-2.5 text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition resize-y text-sm sm:text-base"
+                    ></textarea>
+                </div>
+
+                <!-- Error / Notification Banner -->
+                <div id="statusBanner" class="hidden rounded-xl p-3 text-sm flex items-center gap-2"></div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <button 
+                        type="button" 
+                        id="sampleBtn"
+                        class="text-xs sm:text-sm text-slate-500 hover:text-sky-600 font-medium inline-flex items-center gap-1.5 transition self-start sm:self-auto py-1 cursor-pointer"
+                    >
+                        <i data-lucide="shuffle" class="w-4 h-4"></i>
+                        Wstaw przykładowy cytat Mroza
+                    </button>
+
+                    <button 
+                        type="submit" 
+                        id="submitBtn"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 via-indigo-600 to-orange-600 hover:from-sky-500 hover:via-purple-600 hover:to-red-500 text-white font-semibold px-6 py-3 shadow-md hover:shadow-orange-500/25 hover:shadow-lg transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer text-sm sm:text-base"
+                    >
+                        <i data-lucide="flame" class="w-4 h-4 text-amber-200"></i>
+                        <span id="submitBtnText">Dodaj i wygeneruj Upał</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Column Headers (Desktop) -->
+        <div class="hidden md:grid md:grid-cols-2 gap-6 mb-4 px-2">
+            <div class="flex items-center gap-2.5 text-sky-950 font-bold text-lg bg-gradient-to-r from-sky-300 to-cyan-200 border border-sky-400/80 px-4 py-2.5 rounded-xl shadow-md">
+                <div class="p-2 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-700 text-white shadow-sm">
+                    <i data-lucide="snowflake" class="w-5 h-5"></i>
+                </div>
+                <span>Remigiusz Mróz (Strefa Wiecznej Zmarzliny)</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-red-950 font-bold text-lg bg-gradient-to-r from-amber-300 to-orange-300 border border-orange-400/80 px-4 py-2.5 rounded-xl shadow-md">
+                <div class="p-2 rounded-lg bg-gradient-to-br from-orange-500 to-red-700 text-white shadow-sm">
+                    <i data-lucide="flame" class="w-5 h-5"></i>
+                </div>
+                <span>Remigiusz Upał (Strefa Żaru i Ognia)</span>
+            </div>
+        </div>
+
+        <!-- Quotes Comparison List -->
+        <div id="quotesContainer" class="space-y-6">
+            <!-- Quote pairs will be injected here -->
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 bg-gradient-to-r from-sky-950 via-slate-900 to-red-950 text-slate-300 border-t border-white/15 py-6 mt-12">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+            <p>Stworzono z przymrużeniem oka dla fanów polskiej literatury kryminalnej.</p>
+            <button id="resetBtn" class="text-slate-300 hover:text-white underline transition cursor-pointer">
+                Przywróć domyślne cytaty
+            </button>
+        </div>
+    </footer>
+
+    <!-- Toast Notification for Copy -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastText">Skopiowano do schowka!</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. INITIAL DATA & STATE MANAGEMENT
+        // ==========================================
+        const STORAGE_KEY = 'remigiusz_mroz_vs_upal_v1';
+
+        const initialQuotes = [
+            {
+                id: '1',
+                mroz: 'Odczekał tyle ile należało odczekać.',
+                upal: 'Rzucił się do działania natychmiast, nie czekając nawet ułamka sekundy dłużej, niż nie należało.'
+            },
+            {
+                id: '2',
+                mroz: '– Jak się czujesz? – Mniej więcej jak Magda Gessler w dworcowym barze. – Czyli? – Widzę cały ogrom roboty, ale nie mam zamiaru jej wykonywać.',
+                upal: '– Jak się czujesz? – Dokładnie jak Robert Makłowicz w pięciogwiazdkowej restauracji. – Czyli? – Nie widzę tu kompletnie nic do roboty, ale z ogromną przyjemnością zaraz wszystko zrobię.'
+            },
+            {
+                id: '3',
+                mroz: 'Był winny jak ocet. Bez dwóch zdań.',
+                upal: 'Był niewinny jak lipowy miód. Z co najmniej trzema zdaniami.'
+            },
+            {
+                id: '4',
+                mroz: 'Władowaliście się w moje życie jak Putin do Ukrainy.',
+                upal: 'Wycofaliście się z mojego życia taktownie jak Szwajcaria z konfliktów zbrojnych.'
+            },
+            {
+                id: '5',
+                mroz: 'To wszystko jest dla mnie niepojęte, a jednocześnie całkowicie zrozumiałe.',
+                upal: 'Nic z tego nie jest dla mnie zagadką, a zarazem wszystko pozostaje kompletnie bez sensu.'
+            }
+        ];
+
+        const sampleMrozQuotes = [
+            'Spojrzał na nią wzrokiem pełnym pustki, choć jego oczy mówiły wszystko.',
+            'Milczenie, które zapadło w pokoju, było głośniejsze niż wystrzał z rewolweru.',
+            'Wiedział, że nie wie nic, ale tę niewiedzę miał opanowaną do perfekcji.',
+            'Kawa smakowała jak rozczarowanie zmieszane z poniedziałkowym porankiem w prokuraturze.',
+            'Zrobił krok w przód, choć mentalnie cofnął się o trzy dekady.'
+        ];
+
+        let quotes = [];
+
+        function loadQuotes() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        quotes = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('Nie udało się odczytać localStorage:', e);
+            }
+            quotes = [...initialQuotes];
+        }
+
+        function saveQuotes() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(quotes));
+            } catch (e) {
+                console.warn('Nie udało się zapisać w localStorage:', e);
+            }
+        }
+
+        // ==========================================
+        // 2. GEMINI NANO (BUILT-IN) & CLOUD FALLBACK
+        // ==========================================
+        const SYSTEM_PROMPT = `Jesteś fikcyjnym pisarzem o imieniu "Remigiusz Upał" – dokładnym, humorystycznym przeciwieństwem Remigiusza Mroza.
+Twoim zadaniem jest przerobienie podanego cytatu Remigiusza Mroza na jego totalne, absurdalnie zabawne przeciwieństwo.
+Zasady:
+1. Odwróć sens, emocje, akcję, przymiotniki, porównania i logikę zdania na przeciwne (np. zimno -> gorąco, czekać -> działać natychmiast, winny -> niewinny, Magda Gessler -> Robert Makłowicz, ocet -> miód, Putin -> Szwajcaria).
+2. Zachowaj zbliżoną strukturę zdania lub dialogu oraz styl lekkiego, nieco grafomańskiego lub paradoksalnego polskiego kryminału/obyczajówki, tak aby brzmiało to jak parodia stylu Mroza.
+3. Zwróć WYŁĄCZNIE sam tekst nowego cytatu po polsku, bez cudzysłowów na zewnątrz (chyba że to dialog z myślnikami), bez wstępów, bez wyjaśnień.`;
+
+        let aiMode = 'checking'; // 'nano' | 'cloud' | 'manual'
+        let nanoSession = null;
+
+        // Detect Chrome Built-in Gemini Nano (supports both LanguageModel and legacy window.ai.languageModel)
+        async function detectAndInitAI() {
+            const badge = document.getElementById('aiEngineBadge');
+            const fallbackConfig = document.getElementById('fallbackConfig');
+            const manualUpalWrapper = document.getElementById('manualUpalWrapper');
+            const submitBtnText = document.getElementById('submitBtnText');
+            const savedKey = localStorage.getItem('mroz_upal_gemini_key') || '';
+
+            if (savedKey) {
+                document.getElementById('apiKeyInput').value = savedKey;
+            }
+
+            try {
+                // 1. Check modern Chrome Prompt API (LanguageModel)
+                if (typeof LanguageModel !== 'undefined') {
+                    const availability = await LanguageModel.availability();
+                    if (availability === 'available' || availability === 'readily' || availability === 'downloadable' || availability === 'after-download') {
+                        aiMode = 'nano';
+                        fallbackConfig.classList.add('hidden');
+                        manualUpalWrapper.classList.add('hidden');
+                        submitBtnText.textContent = 'Dodaj i wygeneruj Upał';
+                        badge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+                        badge.innerHTML = `<i data-lucide="cpu" class="w-3.5 h-3.5 text-emerald-600"></i><span>Gemini Nano (Lokalnie w przeglądarce • Bez klucza)</span>`;
+                        lucide.createIcons();
+                        return;
+                    }
+                }
+
+                // 2. Check legacy window.ai.languageModel API
+                if (window.ai && window.ai.languageModel) {
+                    const caps = await window.ai.languageModel.capabilities();
+                    if (caps && caps.available !== 'no') {
+                        aiMode = 'nano';
+                        fallbackConfig.classList.add('hidden');
+                        manualUpalWrapper.classList.add('hidden');
+                        submitBtnText.textContent = 'Dodaj i wygeneruj Upał';
+                        badge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+                        badge.innerHTML = `<i data-lucide="cpu" class="w-3.5 h-3.5 text-emerald-600"></i><span>Gemini Nano (Lokalnie w przeglądarce • Bez klucza)</span>`;
+                        lucide.createIcons();
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn('Błąd podczas wykrywania Gemini Nano:', err);
+            }
+
+            // 3. Fallback when Gemini Nano is not supported on this device/browser
+            fallbackConfig.classList.remove('hidden');
+
+            if (savedKey) {
+                aiMode = 'cloud';
+                manualUpalWrapper.classList.add('hidden');
+                submitBtnText.textContent = 'Dodaj i wygeneruj Upał';
+                badge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200';
+                badge.innerHTML = `<i data-lucide="cloud" class="w-3.5 h-3.5 text-sky-600"></i><span>Gemini API (Klucz użytkownika)</span>`;
+            } else {
+                aiMode = 'manual';
+                manualUpalWrapper.classList.remove('hidden');
+                submitBtnText.textContent = 'Dodaj parę cytatów';
+                badge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+                badge.innerHTML = `<i data-lucide="edit-3" class="w-3.5 h-3.5 text-amber-600"></i><span>Tryb ręczny / Własny klucz API</span>`;
+            }
+            lucide.createIcons();
+        }
+
+        // Generate using local Gemini Nano
+        async function generateWithNano(mrozText) {
+            const promptText = `Przerób ten cytat Remigiusza Mroza na cytat Remigiusza Upała:\n\n${mrozText}`;
+
+            // Modern LanguageModel API
+            if (typeof LanguageModel !== 'undefined') {
+                if (!nanoSession) {
+                    nanoSession = await LanguageModel.create({
+                        initialPrompts: [{ role: 'system', content: SYSTEM_PROMPT }],
+                        monitor(m) {
+                            m.addEventListener('downloadprogress', (e) => {
+                                const pct = Math.round((e.loaded || 0) * 100);
+                                showStatus(`Pobieranie modelu Gemini Nano do przeglądarki (${pct}%)...`, 'info');
+                            });
+                        }
+                    });
+                }
+                const response = await nanoSession.prompt(promptText);
+                return response.trim();
+            }
+
+            // Legacy window.ai.languageModel API
+            if (window.ai && window.ai.languageModel) {
+                if (!nanoSession) {
+                    nanoSession = await window.ai.languageModel.create({
+                        systemPrompt: SYSTEM_PROMPT,
+                        monitor(m) {
+                            m.addEventListener('downloadprogress', (e) => {
+                                const pct = Math.round((e.loaded || 0) * 100);
+                                showStatus(`Pobieranie modelu Gemini Nano do przeglądarki (${pct}%)...`, 'info');
+                            });
+                        }
+                    });
+                }
+                const response = await nanoSession.prompt(promptText);
+                return response.trim();
+            }
+
+            throw new Error('Gemini Nano niedostępny.');
+        }
+
+        // Generate using Cloud Gemini API (if user entered a key in fallback mode)
+        async function generateWithCloudAPI(mrozText, apiKey) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: `Przerób ten cytat Remigiusza Mroza na cytat Remigiusza Upała:\n\n${mrozText}` }]
+                }],
+                systemInstruction: {
+                    parts: [{ text: SYSTEM_PROMPT }]
+                }
+            };
+
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`Błąd API (${response.status}). Sprawdź poprawność klucza.`);
+                    }
+
+                    const result = await response.json();
+                    const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    if (generatedText && generatedText.trim().length > 0) {
+                        return generatedText.trim();
+                    } else {
+                        throw new Error('Pusta odpowiedź z modelu.');
+                    }
+                } catch (error) {
+                    if (attempt === delays.length) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+                }
+            }
+        }
+
+        async function generateUpalQuote(mrozText) {
+            if (aiMode === 'nano') {
+                return await generateWithNano(mrozText);
+            }
+            if (aiMode === 'cloud') {
+                const key = localStorage.getItem('mroz_upal_gemini_key') || '';
+                return await generateWithCloudAPI(mrozText, key);
+            }
+            throw new Error('Brak aktywnego generatora AI.');
+        }
+
+        // ==========================================
+        // 3. UI RENDERING & INTERACTIONS
+        // ==========================================
+        const quotesContainer = document.getElementById('quotesContainer');
+        const quoteForm = document.getElementById('quoteForm');
+        const mrozInput = document.getElementById('mrozInput');
+        const manualUpalInput = document.getElementById('manualUpalInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const sampleBtn = document.getElementById('sampleBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const statusBanner = document.getElementById('statusBanner');
+        const saveKeyBtn = document.getElementById('saveKeyBtn');
+        const apiKeyInput = document.getElementById('apiKeyInput');
+
+        saveKeyBtn.addEventListener('click', () => {
+            const val = apiKeyInput.value.trim();
+            if (val) {
+                localStorage.setItem('mroz_upal_gemini_key', val);
+                showToast('Zapisano klucz API w przeglądarce!');
+            } else {
+                localStorage.removeItem('mroz_upal_gemini_key');
+                showToast('Usunięto klucz API.');
+            }
+            detectAndInitAI();
+        });
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function formatQuoteText(text) {
+            // Format dialogue dashes nicely onto new lines if needed, while preserving user's text
+            return escapeHTML(text).replace(/\s+–\s+/g, '<br>– ');
+        }
+
+        function showStatus(message, type = 'info') {
+            statusBanner.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-sky-50', 'text-sky-700', 'border-sky-200');
+            statusBanner.classList.add('border');
+            
+            if (type === 'error') {
+                statusBanner.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+                statusBanner.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i><span>${escapeHTML(message)}</span>`;
+            } else {
+                statusBanner.classList.add('bg-sky-50', 'text-sky-700', 'border-sky-200');
+                statusBanner.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 shrink-0 animate-spin"></i><span>${escapeHTML(message)}</span>`;
+            }
+            lucide.createIcons();
+        }
+
+        function hideStatus() {
+            statusBanner.classList.add('hidden');
+        }
+
+        let toastTimeout;
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toastText');
+            toastText.textContent = text;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        function copyText(text, label) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Skopiowano cytat (${label})!`);
+            } catch (err) {
+                showToast('Nie udało się skopiować tekstu.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function deleteQuote(id) {
+            quotes = quotes.filter(q => q.id !== id);
+            saveQuotes();
+            renderQuotes();
+            showToast('Usunięto parę cytatów.');
+        }
+
+        function renderQuotes() {
+            quotesContainer.innerHTML = '';
+
+            if (quotes.length === 0) {
+                quotesContainer.innerHTML = `
+                    <div class="text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300 text-slate-500">
+                        <p class="mb-2 font-medium">Brak cytatów na liście.</p>
+                        <p class="text-sm">Dodaj nowy cytat Remigiusza Mroza powyżej lub przywróć domyślne!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            quotes.forEach((pair) => {
+                const card = document.createElement('article');
+                card.className = 'group relative rounded-2xl shadow-lg hover:shadow-2xl border border-white/50 overflow-hidden transition-all duration-300';
+                
+                card.innerHTML = `
+                    <!-- Delete Button -->
+                    <button 
+                        type="button" 
+                        data-delete-id="${pair.id}"
+                        title="Usuń tę parę cytatów"
+                        class="delete-btn absolute top-3 right-3 z-20 p-1.5 rounded-lg bg-red-950/80 hover:bg-red-700 text-orange-100 hover:text-white border border-orange-400/40 shadow-sm opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all cursor-pointer"
+                    >
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-900/15">
+                        
+                        <!-- Left: Remigiusz Mróz (Frost & Ice) -->
+                        <div class="frost-panel p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden">
+                            <!-- Decorative Frost Corner -->
+                            <div class="absolute -top-6 -left-6 w-28 h-28 bg-cyan-400/45 rounded-full blur-xl pointer-events-none"></div>
+                            <i data-lucide="snowflake" class="absolute -bottom-3 -right-3 w-24 h-24 text-sky-600/20 pointer-events-none rotate-12"></i>
+
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white bg-gradient-to-r from-sky-700 to-cyan-600 border border-sky-400/50 px-2.5 py-1 rounded-lg shadow-sm">
+                                        <i data-lucide="snowflake" class="w-3.5 h-3.5 text-cyan-200"></i>
+                                        Remigiusz Mróz
+                                    </span>
+                                </div>
+                                <blockquote class="font-serif text-lg sm:text-xl text-sky-950 font-medium leading-relaxed italic">
+                                    „${formatQuoteText(pair.mroz)}”
+                                </blockquote>
+                            </div>
+                            <div class="relative z-10 mt-5 pt-3 border-t border-sky-700/20 flex items-center justify-between">
+                                <span class="inline-flex items-center gap-1 text-xs text-sky-950 font-bold">
+                                    <i data-lucide="thermometer-snowflake" class="w-3.5 h-3.5 text-sky-700"></i>
+                                    -20°C • Szron i lód
+                                </span>
+                                <button 
+                                    type="button" 
+                                    class="copy-btn inline-flex items-center gap-1.5 text-xs font-semibold text-sky-950 hover:text-white px-2.5 py-1.5 rounded-lg bg-sky-300/70 hover:bg-sky-700 border border-sky-500/40 transition cursor-pointer"
+                                    data-side="Mróz"
+                                    data-text="${escapeHTML(pair.mroz)}"
+                                >
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    Kopiuj
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right: Remigiusz Upał (Fire & Heat) -->
+                        <div class="fire-panel p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden">
+                            <!-- Decorative Fire Corner -->
+                            <div class="absolute -bottom-6 -right-6 w-32 h-32 bg-red-500/35 rounded-full blur-xl pointer-events-none"></div>
+                            <i data-lucide="flame" class="absolute -bottom-3 -left-2 w-24 h-24 text-red-600/20 pointer-events-none -rotate-12"></i>
+
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-between mb-3 pr-8 md:pr-6">
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white bg-gradient-to-r from-red-700 to-orange-600 border border-amber-400/50 px-2.5 py-1 rounded-lg shadow-sm">
+                                        <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-200"></i>
+                                        Remigiusz Upał
+                                    </span>
+                                </div>
+                                <blockquote class="font-serif text-lg sm:text-xl text-red-950 font-medium leading-relaxed italic">
+                                    „${formatQuoteText(pair.upal)}”
+                                </blockquote>
+                            </div>
+                            <div class="relative z-10 mt-5 pt-3 border-t border-red-800/20 flex items-center justify-between">
+                                <span class="inline-flex items-center gap-1 text-xs text-red-950 font-bold">
+                                    <i data-lucide="flame" class="w-3.5 h-3.5 text-red-600"></i>
+                                    +45°C • Żar i ogień
+                                </span>
+                                <button 
+                                    type="button" 
+                                    class="copy-btn inline-flex items-center gap-1.5 text-xs font-semibold text-red-950 hover:text-white px-2.5 py-1.5 rounded-lg bg-orange-300/70 hover:bg-red-700 border border-orange-500/40 transition cursor-pointer"
+                                    data-side="Upał"
+                                    data-text="${escapeHTML(pair.upal)}"
+                                >
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    Kopiuj
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                `;
+
+                quotesContainer.appendChild(card);
+            });
+
+            // Re-initialize Lucide icons for newly added DOM elements
+            lucide.createIcons();
+        }
+
+        // Event Delegation for Copy & Delete Buttons
+        quotesContainer.addEventListener('click', (e) => {
+            const copyBtn = e.target.closest('.copy-btn');
+            if (copyBtn) {
+                const text = copyBtn.getAttribute('data-text');
+                const side = copyBtn.getAttribute('data-side');
+                copyText(text, side);
+                return;
+            }
+
+            const deleteBtn = e.target.closest('.delete-btn');
+            if (deleteBtn) {
+                const id = deleteBtn.getAttribute('data-delete-id');
+                deleteQuote(id);
+            }
+        });
+
+        // Handle Form Submission
+        quoteForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const rawText = mrozInput.value.trim().replace(/^[„"']+|[”"']+$/g, '');
+            
+            if (!rawText) return;
+
+            // Manual fallback mode when neither Nano nor Cloud API key is set
+            if (aiMode === 'manual') {
+                const manualUpal = manualUpalInput.value.trim().replace(/^[„"']+|[”"']+$/g, '');
+                if (!manualUpal) {
+                    showStatus('Wpisz własną wersję Remigiusza Upała powyżej lub zapisz klucz API, aby wygenerować ją automatycznie.', 'error');
+                    manualUpalInput.focus();
+                    return;
+                }
+
+                quotes.unshift({
+                    id: Date.now().toString(),
+                    mroz: rawText,
+                    upal: manualUpal
+                });
+                saveQuotes();
+                renderQuotes();
+                mrozInput.value = '';
+                manualUpalInput.value = '';
+                hideStatus();
+                showToast('Dodano nową parę cytatów!');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            mrozInput.disabled = true;
+            showStatus(
+                aiMode === 'nano'
+                    ? 'Lokalny model Gemini Nano rozgrzewa pióro i pisze przeciwieństwo...'
+                    : 'Remigiusz Upał rozgrzewa pióro i pisze przeciwieństwo...',
+                'info'
+            );
+
+            try {
+                const upalText = await generateUpalQuote(rawText);
+                const cleanUpal = upalText.replace(/^[„"']+|[”"']+$/g, '');
+
+                const newPair = {
+                    id: Date.now().toString(),
+                    mroz: rawText,
+                    upal: cleanUpal
+                };
+
+                quotes.unshift(newPair);
+                saveQuotes();
+                renderQuotes();
+
+                mrozInput.value = '';
+                hideStatus();
+                showToast('Dodano nowy cytat i wygenerowano Upał!');
+            } catch (error) {
+                console.error(error);
+                showStatus(`Błąd generowania: ${error.message || 'Spróbuj ponownie za chwilę.'}`, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                mrozInput.disabled = false;
+                mrozInput.focus();
+            }
+        });
+
+        // Insert Random Sample Quote
+        let lastSampleIndex = -1;
+        sampleBtn.addEventListener('click', () => {
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * sampleMrozQuotes.length);
+            } while (randomIndex === lastSampleIndex && sampleMrozQuotes.length > 1);
+            
+            lastSampleIndex = randomIndex;
+            mrozInput.value = sampleMrozQuotes[randomIndex];
+            mrozInput.focus();
+        });
+
+        // Reset to Default Quotes
+        resetBtn.addEventListener('click', () => {
+            quotes = [...initialQuotes];
+            saveQuotes();
+            renderQuotes();
+            hideStatus();
+            showToast('Przywrócono domyślną listę cytatów.');
+        });
+
+        // Generate Ambient Snowflakes (Left Half) & Fire Embers (Right Half)
+        function initAmbientEffects() {
+            const container = document.getElementById('ambientParticles');
+            if (!container) return;
+
+            const snowSymbols = ['❄', '❅', '❆', '•'];
+            // 24 falling snowflakes on the left (cold) side
+            for (let i = 0; i < 24; i++) {
+                const flake = document.createElement('span');
+                flake.className = 'snowflake-particle';
+                flake.textContent = snowSymbols[i % snowSymbols.length];
+                flake.style.left = `${Math.random() * 48}%`;
+                flake.style.fontSize = `${12 + Math.random() * 16}px`;
+                flake.style.animationDuration = `${7 + Math.random() * 9}s`;
+                flake.style.animationDelay = `${-Math.random() * 14}s`;
+                container.appendChild(flake);
+            }
+
+            // 34 rising fire embers on the right (hot) side with varied sizes, speeds & flicker
+            for (let i = 0; i < 34; i++) {
+                const ember = document.createElement('span');
+                ember.className = 'ember-particle';
+                const size = 4 + Math.random() * 8;
+                ember.style.width = `${size}px`;
+                ember.style.height = `${size * (1.1 + Math.random() * 0.4)}px`;
+                ember.style.left = `${48 + Math.random() * 51}%`;
+                const riseDuration = 4 + Math.random() * 6.5;
+                const flickerDuration = 0.5 + Math.random() * 0.8;
+                ember.style.animationDuration = `${riseDuration}s, ${flickerDuration}s`;
+                ember.style.animationDelay = `${-Math.random() * 11}s, ${-Math.random() * 2}s`;
+                container.appendChild(ember);
+            }
+        }
+
+        // Initialize App
+        initAmbientEffects();
+        loadQuotes();
+        renderQuotes();
+        detectAndInitAI();
+    </script>
+</body>
+</html>
