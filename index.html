@@ -262,9 +262,19 @@
             <div id="fallbackConfig" class="hidden mb-4 p-4 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs sm:text-sm text-amber-900 space-y-3">
                 <div class="flex items-start gap-2.5">
                     <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
-                    <div>
-                        <p class="font-semibold">Twoja przeglądarka nie obsługuje wbudowanego Gemini Nano (działa w Chrome na PC).</p>
-                        <p class="text-amber-800/90 mt-0.5">Możesz wkleić darmowy klucz API z Google AI Studio (zapisze się tylko w Twojej przeglądarce) lub ręcznie dopisać cytat Upała poniżej.</p>
+                    <div class="space-y-1">
+                        <p id="nanoDiagnosticTitle" class="font-semibold">Wbudowane Gemini Nano nie jest jeszcze gotowe w tej przeglądarce.</p>
+                        <p id="nanoDiagnosticDesc" class="text-amber-800/90">W Chrome na PC upewnij się, że włączono obsługę lokalnego AI oraz pobrano model. Możesz też wkleić darmowy klucz API z Google AI Studio lub ręcznie dopisać cytat Upała poniżej.</p>
+                        <div id="nanoDownloadAction" class="hidden pt-1">
+                            <button
+                                type="button"
+                                id="downloadNanoBtn"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition cursor-pointer shadow-sm"
+                            >
+                                <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
+                                <span>Pobierz i aktywuj Gemini Nano</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-2">
@@ -456,6 +466,15 @@
         let activeFilter = 'all'; // 'all' | 'mroz' | 'upal'
         let regeneratingId = null;
 
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function loadQuotes() {
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
@@ -493,23 +512,98 @@ Zasady:
         let aiMode = 'checking'; // 'nano' | 'cloud' | 'manual'
         let nanoSession = null;
 
+        async function getNanoSession() {
+            if (nanoSession) return nanoSession;
+
+            if (typeof LanguageModel !== 'undefined') {
+                nanoSession = await LanguageModel.create({
+                    initialPrompts: [{ role: 'system', content: SYSTEM_PROMPT }]
+                });
+                return nanoSession;
+            }
+
+            if (window.ai && window.ai.languageModel) {
+                nanoSession = await window.ai.languageModel.create({
+                    systemPrompt: SYSTEM_PROMPT
+                });
+                return nanoSession;
+            }
+
+            throw new Error('Brak dostępnej sesji Gemini Nano w przeglądarce.');
+        }
+
+        async function generateWithNano(mrozText) {
+            const session = await getNanoSession();
+            const result = await session.prompt(`Napisz totalne przeciwieństwo tego cytatu jako Remigiusz Upał:\n"${mrozText}"`);
+            const text = typeof result === 'string' ? result.trim() : '';
+            if (!text) {
+                throw new Error('Model Gemini Nano zwrócił pustą odpowiedź.');
+            }
+            return text;
+        }
+
+        async function generateWithCloudAPI(mrozText, apiKey) {
+            const cleanKey = (apiKey || '').trim();
+            if (!cleanKey) {
+                throw new Error('Brak klucza Gemini API.');
+            }
+
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`;
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    systemInstruction: {
+                        parts: [{ text: SYSTEM_PROMPT }]
+                    },
+                    contents: [
+                        {
+                            role: 'user',
+                            parts: [{ text: `Napisz totalne przeciwieństwo tego cytatu jako Remigiusz Upał:\n"${mrozText}"` }]
+                        }
+                    ]
+                })
+            });
+
+            if (!response.ok) {
+                let errMsg = `Błąd API (${response.status})`;
+                try {
+                    const errData = await response.json();
+                    if (errData?.error?.message) errMsg = errData.error.message;
+                } catch (_) {}
+                throw new Error(errMsg);
+            }
+
+            const data = await response.json();
+            const generated = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+            if (!generated) {
+                throw new Error('API zwróciło pustą odpowiedź.');
+            }
+            return generated;
+        }
+
         // Detect Chrome Built-in Gemini Nano (supports both LanguageModel and legacy window.ai.languageModel)
         async function detectAndInitAI() {
             const badge = document.getElementById('aiEngineBadge');
             const fallbackConfig = document.getElementById('fallbackConfig');
             const manualUpalWrapper = document.getElementById('manualUpalWrapper');
             const submitBtnText = document.getElementById('submitBtnText');
+            const nanoDiagnosticTitle = document.getElementById('nanoDiagnosticTitle');
+            const nanoDiagnosticDesc = document.getElementById('nanoDiagnosticDesc');
+            const nanoDownloadAction = document.getElementById('nanoDownloadAction');
             const savedKey = localStorage.getItem('mroz_upal_gemini_key') || '';
 
             if (savedKey) {
                 document.getElementById('apiKeyInput').value = savedKey;
             }
+            nanoDownloadAction.classList.add('hidden');
 
             try {
                 // 1. Check modern Chrome Prompt API (LanguageModel)
                 if (typeof LanguageModel !== 'undefined') {
                     const availability = await LanguageModel.availability();
-                    if (availability === 'available' || availability === 'readily' || availability === 'downloadable' || availability === 'after-download') {
+
+                    if (availability === 'available' || availability === 'readily') {
                         aiMode = 'nano';
                         fallbackConfig.classList.add('hidden');
                         manualUpalWrapper.classList.add('hidden');
@@ -519,6 +613,23 @@ Zasady:
                         lucide.createIcons();
                         return;
                     }
+
+                    if (availability === 'downloadable' || availability === 'after-download' || availability === 'downloading') {
+                        fallbackConfig.classList.remove('hidden');
+                        nanoDownloadAction.classList.remove('hidden');
+                        nanoDiagnosticTitle.textContent = availability === 'downloading'
+                            ? 'Trwa pobieranie modelu Gemini Nano w Chrome...'
+                            : 'Gemini Nano jest wspierane, ale wymaga pobrania modelu.';
+                        nanoDiagnosticDesc.textContent = 'Kliknij przycisk „Pobierz i aktywuj Gemini Nano”, aby rozpocząć pobieranie lokalnego modelu w przeglądarce (lub wpisz klucz API / dopisz cytat ręcznie).';
+                    } else if (availability === 'unavailable') {
+                        fallbackConfig.classList.remove('hidden');
+                        nanoDiagnosticTitle.textContent = 'Gemini Nano zgłasza status „unavailable” w tym Chrome.';
+                        nanoDiagnosticDesc.textContent = 'Sprawdź w chrome://flags opcje związane z Prompt API / Gemini Nano oraz chrome://components (Optimization Guide On Device Model), upewnij się co do wolnego miejsca na dysku lub użyj klucza API / trybu ręcznego poniżej.';
+                    }
+                } else {
+                    fallbackConfig.classList.remove('hidden');
+                    nanoDiagnosticTitle.textContent = 'API Gemini Nano (LanguageModel) nie jest widoczne w tej przeglądarce.';
+                    nanoDiagnosticDesc.textContent = 'Jeśli jesteś w Chrome na PC, sprawdź flagi eksperymentalne (Prompt API / On-Device Model) lub użyj darmowego klucza Gemini API / trybu ręcznego poniżej.';
                 }
 
                 // 2. Check legacy window.ai.languageModel API
@@ -537,11 +648,12 @@ Zasady:
                 }
             } catch (err) {
                 console.warn('Błąd podczas wykrywania Gemini Nano:', err);
+                fallbackConfig.classList.remove('hidden');
+                nanoDiagnosticTitle.textContent = 'Nie udało się sprawdzić statusu Gemini Nano.';
+                nanoDiagnosticDesc.textContent = `Szczegóły: ${err.message || 'brak dostępu'}. Możesz użyć klucza Gemini API lub dopisać cytat ręcznie poniżej.`;
             }
 
-            // 3. Fallback when Gemini Nano is not supported on this device/browser
-            fallbackConfig.classList.remove('hidden');
-
+            // 3. Fallback when Gemini Nano is not ready yet
             if (savedKey) {
                 aiMode = 'cloud';
                 manualUpalWrapper.classList.add('hidden');
@@ -558,85 +670,47 @@ Zasady:
             lucide.createIcons();
         }
 
-        // Generate using local Gemini Nano
-        async function generateWithNano(mrozText) {
-            const promptText = `Przerób ten cytat Remigiusza Mroza na cytat Remigiusza Upała:\n\n${mrozText}`;
+        async function triggerNanoDownload() {
+            const downloadBtn = document.getElementById('downloadNanoBtn');
+            if (!downloadBtn) return;
 
-            // Modern LanguageModel API
-            if (typeof LanguageModel !== 'undefined') {
-                if (!nanoSession) {
+            downloadBtn.disabled = true;
+            downloadBtn.classList.add('opacity-60');
+            showStatus('Inicjowanie pobierania modelu Gemini Nano w Chrome...', 'info');
+
+            try {
+                if (typeof LanguageModel !== 'undefined') {
                     nanoSession = await LanguageModel.create({
                         initialPrompts: [{ role: 'system', content: SYSTEM_PROMPT }],
                         monitor(m) {
                             m.addEventListener('downloadprogress', (e) => {
                                 const pct = Math.round((e.loaded || 0) * 100);
-                                showStatus(`Pobieranie modelu Gemini Nano do przeglądarki (${pct}%)...`, 'info');
+                                showStatus(`Pobieranie modelu Gemini Nano (${pct}%)...`, 'info');
                             });
                         }
                     });
-                }
-                const response = await nanoSession.prompt(promptText);
-                return response.trim();
-            }
-
-            // Legacy window.ai.languageModel API
-            if (window.ai && window.ai.languageModel) {
-                if (!nanoSession) {
+                } else if (window.ai && window.ai.languageModel) {
                     nanoSession = await window.ai.languageModel.create({
                         systemPrompt: SYSTEM_PROMPT,
                         monitor(m) {
                             m.addEventListener('downloadprogress', (e) => {
                                 const pct = Math.round((e.loaded || 0) * 100);
-                                showStatus(`Pobieranie modelu Gemini Nano do przeglądarki (${pct}%)...`, 'info');
+                                showStatus(`Pobieranie modelu Gemini Nano (${pct}%)...`, 'info');
                             });
                         }
                     });
+                } else {
+                    throw new Error('Brak API LanguageModel w tej przeglądarce.');
                 }
-                const response = await nanoSession.prompt(promptText);
-                return response.trim();
-            }
 
-            throw new Error('Gemini Nano niedostępny.');
-        }
-
-        // Generate using Cloud Gemini API (if user entered a key in fallback mode)
-        async function generateWithCloudAPI(mrozText, apiKey) {
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-            const payload = {
-                contents: [{
-                    parts: [{ text: `Przerób ten cytat Remigiusza Mroza na cytat Remigiusza Upała:\n\n${mrozText}` }]
-                }],
-                systemInstruction: {
-                    parts: [{ text: SYSTEM_PROMPT }]
-                }
-            };
-
-            const delays = [1000, 2000, 4000];
-            for (let attempt = 0; attempt <= delays.length; attempt++) {
-                try {
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-
-                    if (!response.ok) {
-                        throw new Error(`Błąd API (${response.status}). Sprawdź poprawność klucza.`);
-                    }
-
-                    const result = await response.json();
-                    const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-                    if (generatedText && generatedText.trim().length > 0) {
-                        return generatedText.trim();
-                    } else {
-                        throw new Error('Pusta odpowiedź z modelu.');
-                    }
-                } catch (error) {
-                    if (attempt === delays.length) throw error;
-                    await new Promise(resolve => setTimeout(resolve, delays[attempt]));
-                }
+                hideStatus();
+                showToast('Gemini Nano jest gotowe do pracy!');
+                await detectAndInitAI();
+            } catch (err) {
+                console.error(err);
+                showStatus(`Nie udało się pobrać/aktywować Gemini Nano: ${err.message || 'Spróbuj ponownie.'}`, 'error');
+                downloadBtn.disabled = false;
+                downloadBtn.classList.remove('opacity-60');
             }
         }
 
@@ -664,6 +738,7 @@ Zasady:
         const statusBanner = document.getElementById('statusBanner');
         const saveKeyBtn = document.getElementById('saveKeyBtn');
         const apiKeyInput = document.getElementById('apiKeyInput');
+        const downloadNanoBtn = document.getElementById('downloadNanoBtn');
         const searchInput = document.getElementById('searchInput');
         const clearSearchBtn = document.getElementById('clearSearchBtn');
         const quotesCountLabel = document.getElementById('quotesCountLabel');
@@ -681,10 +756,8 @@ Zasady:
             detectAndInitAI();
         });
 
-        function escapeHTML(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
+        if (downloadNanoBtn) {
+            downloadNanoBtn.addEventListener('click', triggerNanoDownload);
         }
 
         function formatQuoteText(text) {
