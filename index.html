@@ -455,19 +455,18 @@
 
         const sampleMrozQuotes = [
             'Spojrzał na nią wzrokiem pełnym pustki, choć jego oczy mówiły wszystko.',
-            'Milczenie, które zapadło w pokoju, było głośniejsze niż wystrzał z rewolweru.',
-            'Wiedział, że nie wie nic, ale tę niewiedzę miał opanowaną do perfekcji.',
-            'Kawa smakowała jak rozczarowanie zmieszane z poniedziałkowym porankiem w prokuraturze.',
-            'Zrobił krok w przód, choć mentalnie cofnął się o trzy dekady.'
+            'Strzelił w Jarka, ale trafił 10 metrów dalej',
+            'Milczenie między nimi było tak gęste, że można by je kroić tępym nożem.',
+            'Uśmiechnął się chłodno, jakby właśnie podpisał wyrok na samego siebie.'
         ];
 
         let quotes = [];
         let searchQuery = '';
-        let activeFilter = 'all'; // 'all' | 'mroz' | 'upal'
+        let activeFilter = 'all';
         let regeneratingId = null;
 
         function escapeHTML(str) {
-            return String(str)
+            return String(str || '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
@@ -475,53 +474,100 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function loadQuotes() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        quotes = parsed;
-                        return;
-                    }
-                }
-            } catch (e) {
-                console.warn('Nie udało się odczytać localStorage:', e);
-            }
-            quotes = [...initialQuotes];
-        }
-
         function saveQuotes() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(quotes));
-            } catch (e) {
-                console.warn('Nie udało się zapisać w localStorage:', e);
+            } catch (err) {
+                console.warn('Nie udało się zapisać cytatów w localStorage:', err);
             }
         }
 
-        // ==========================================
-        // 2. GEMINI NANO (BUILT-IN) & CLOUD FALLBACK
-        // ==========================================
-        const SYSTEM_PROMPT = `Jesteś fikcyjnym pisarzem o imieniu "Remigiusz Upał" – dokładnym, humorystycznym przeciwieństwem Remigiusza Mroza.
-Twoim zadaniem jest przerobienie podanego cytatu Remigiusza Mroza na jego totalne, celne i zabawne przeciwieństwo o ZBLIŻONEJ DŁUGOŚCI.
+        function loadQuotes() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    quotes = [...initialQuotes];
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    quotes = parsed;
+                } else {
+                    quotes = [...initialQuotes];
+                }
+            } catch (err) {
+                console.warn('Nie udało się wczytać cytatów z localStorage:', err);
+                quotes = [...initialQuotes];
+            }
+        }
 
-Zasady krytyczne:
-1. DŁUGOŚĆ: Wygenerowany cytat musi mieć mniej więcej taką samą długość jak oryginał (maksymalnie +/- 25% liczby znaków lub słów). Jeśli oryginał jest krótki (np. 4-6 słów), odpowiedź też musi być krótka (4-8 słów). ZERO rozbudowanych tyrad, monologów ani dygresji!
-2. SENS I LOGIKA: Odwróć sens, kierunek akcji, wynik czynności, emocje lub porównania na dokładnie przeciwne. Nie rymuj na siłę i nie wymyślaj losowych scen niezwiązanych z oryginałem.
-3. ZERO METATEKSTU: Nigdy nie pisz uwag typu "Kontekst?", "Nie, nie!", "Więc niech będzie jasno", "Oto przeciwieństwo:" ani żadnych wyjaśnień.
-4. Przykłady zachowania długości i sensu:
-   - "Strzelił i trafił obok." -> "Spudłował i trafił idealnie w sam środek."
-   - "Odczekał tyle ile należało odczekać." -> "Ruszył od razu, nie czekając ani chwili."
-   - "Był winny jak ocet. Bez dwóch zdań." -> "Był niewinny jak miód. Co najmniej na trzy zdania."
-5. Poprawna polska interpunkcja (bez zbędnego przecinka przed "i" czy "a", bez zewnętrznych cudzysłowów, chyba że to dialog z myślnikami). Zwróć WYŁĄCZNIE sam tekst cytatu.`;
+        const SYSTEM_PROMPT = `Jesteś pisarzem "Remigiusz Upał" – przeciwieństwem Remigiusza Mroza.
+Przerabiaj cytat Mroza na JEDNO krótkie, zabawne przeciwieństwo o BARDZO ZBLIŻONEJ DŁUGOŚCI.
 
-        function sanitizeGeneratedUpal(rawText) {
-            return String(rawText || '')
+TWARDE ZASADY:
+1. MAKSYMALNIE 1 ZDANIE i długość podobna do oryginału (nie więcej niż ok. 1.3x długości oryginału). Jeśli oryginał ma 7 słów, odpowiedź ma mieć ok. 6-9 słów.
+2. ZAKAZ DOPISKÓW: Nigdy nie dopisuj "Okazało się, że...", "I wszakże...", "To genialny...", ani żadnych wyjaśnień, puent od siebie czy dygresji. Tylko czyste przeciwieństwo sensu!
+3. Odwróć sens, kierunek lub wynik zdania na przeciwny.
+4. Przykłady:
+   - "Strzelił w Jarka, ale trafił 10 metrów dalej" -> "Spudłował obok Jarka, trafiając idealnie w cel"
+   - "Strzelił i trafił obok." -> "Spudłował i trafił idealnie w środek."
+   - "Odczekał tyle ile należało odczekać." -> "Ruszył natychmiast, nie czekając ani chwili."
+
+Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
+
+        function sanitizeGeneratedUpal(rawText, referenceMrozText = '') {
+            let text = String(rawText || '')
                 .trim()
                 .replace(/^[„"']+|[”"']+$/g, '')
+                .replace(/\s+/g, ' ')
                 .replace(/,\s+(i|oraz|albo|lub)\b/gi, ' $1')
                 .replace(/\s+([,.!?;:])/g, '$1')
                 .trim();
+
+            // Cut off common meta-commentary / rambling markers if a small model ignores prompt rules
+            const cutMarkers = [
+                /\s+Okazało się,?\s+że\b/i,
+                /\s+I wszakże\b/i,
+                /\s+To było\b/i,
+                /\s+To genialny\b/i,
+                /\s+Kontekst\?/i,
+                /\s+Nie,?\s+nie!/i
+            ];
+            for (const marker of cutMarkers) {
+                const idx = text.search(marker);
+                if (idx > 6) {
+                    text = text.slice(0, idx).trim();
+                }
+            }
+
+            // If there are multiple sentences and the original had at most 1 sentence, keep only the first sentence
+            const refSentences = referenceMrozText
+                ? referenceMrozText.split(/[.!?]+/).map(s => s.trim()).filter(Boolean).length
+                : 1;
+            if (refSentences <= 1) {
+                const sentenceMatch = text.match(/^[^.!?]+[.!?]?/);
+                if (sentenceMatch && sentenceMatch[0].trim().length >= 6) {
+                    text = sentenceMatch[0].trim();
+                }
+            }
+
+            // Hard soft-cap relative to reference quote length so small models don't write paragraphs
+            if (referenceMrozText && referenceMrozText.length > 0) {
+                const maxAllowedLen = Math.max(referenceMrozText.length + 28, Math.round(referenceMrozText.length * 1.45));
+                if (text.length > maxAllowedLen) {
+                    let trimmed = text.slice(0, maxAllowedLen).trim();
+                    const lastSpace = trimmed.lastIndexOf(' ');
+                    if (lastSpace > Math.floor(maxAllowedLen * 0.6)) {
+                        trimmed = trimmed.slice(0, lastSpace);
+                    }
+                    text = trimmed.replace(/[,;:\-\s]+$/g, '').trim();
+                    if (!/[.!?…]$/.test(text)) {
+                        text += '…';
+                    }
+                }
+            }
+
+            return text;
         }
 
         let aiMode = 'checking'; // 'nano' | 'cloud' | 'manual'
@@ -551,9 +597,9 @@ Zasady krytyczne:
             const session = await getNanoSession();
             const approxChars = mrozText.length;
             const result = await session.prompt(
-                `Napisz krótkie przeciwieństwo tego cytatu (ok. ${approxChars} znaków, bez komentarzy i dygresji) jako Remigiusz Upał:\n"${mrozText}"`
+                `Jednym krótkim zdaniem (max ${approxChars + 15} znaków, bez dopisków i wyjaśnień) napisz przeciwieństwo cytatu jako Remigiusz Upał:\n"${mrozText}"`
             );
-            const text = sanitizeGeneratedUpal(typeof result === 'string' ? result : '');
+            const text = sanitizeGeneratedUpal(typeof result === 'string' ? result : '', mrozText);
             if (!text) {
                 throw new Error('Model Gemini Nano zwrócił pustą odpowiedź.');
             }
@@ -578,7 +624,7 @@ Zasady krytyczne:
                     contents: [
                         {
                             role: 'user',
-                            parts: [{ text: `Napisz krótkie przeciwieństwo tego cytatu (ok. ${approxChars} znaków, bez komentarzy i dygresji) jako Remigiusz Upał:\n"${mrozText}"` }]
+                            parts: [{ text: `Jednym krótkim zdaniem (max ${approxChars + 15} znaków, bez dopisków i wyjaśnień) napisz przeciwieństwo cytatu jako Remigiusz Upał:\n"${mrozText}"` }]
                         }
                     ]
                 })
@@ -594,7 +640,7 @@ Zasady krytyczne:
             }
 
             const data = await response.json();
-            const generated = sanitizeGeneratedUpal(data?.candidates?.[0]?.content?.parts?.[0]?.text || '');
+            const generated = sanitizeGeneratedUpal(data?.candidates?.[0]?.content?.parts?.[0]?.text || '', mrozText);
             if (!generated) {
                 throw new Error('API zwróciło pustą odpowiedź.');
             }
@@ -856,7 +902,7 @@ Zasady krytyczne:
 
             try {
                 const newUpal = await generateUpalQuote(target.mroz);
-                target.upal = sanitizeGeneratedUpal(newUpal);
+                target.upal = sanitizeGeneratedUpal(newUpal, target.mroz);
                 saveQuotes();
                 renderQuotes();
                 hideStatus();
@@ -1112,7 +1158,7 @@ Zasady krytyczne:
 
             try {
                 const upalText = await generateUpalQuote(rawText);
-                const cleanUpal = sanitizeGeneratedUpal(upalText);
+                const cleanUpal = sanitizeGeneratedUpal(upalText, rawText);
 
                 const newPair = {
                     id: Date.now().toString(),
