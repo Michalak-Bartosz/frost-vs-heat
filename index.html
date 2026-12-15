@@ -264,7 +264,7 @@
                     <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
                     <div class="space-y-1">
                         <p id="nanoDiagnosticTitle" class="font-semibold">Wbudowane Gemini Nano nie jest jeszcze gotowe w tej przeglądarce.</p>
-                        <p id="nanoDiagnosticDesc" class="text-amber-800/90">W Chrome na PC upewnij się, że włączono obsługę lokalnego AI oraz pobrano model. Możesz też wkleić darmowy klucz API z Google AI Studio lub ręcznie dopisać cytat Upała poniżej.</p>
+                        <p id="nanoDiagnosticDesc" class="text-amber-800/90">W Chrome na PC upewnij się, że włączono obsługę lokalnego AI oraz pobrano model. Możesz też wkleić klucz API z Google AI Studio lub skorzystać z gotowych przeciwieństw Upała / wpisać własne.</p>
                         <div id="nanoDownloadAction" class="hidden pt-1">
                             <button
                                 type="button"
@@ -281,7 +281,7 @@
                     <input 
                         type="password" 
                         id="apiKeyInput" 
-                        placeholder="Opcjonalny klucz Gemini API (AIza...)" 
+                        placeholder="Opcjonalny klucz Gemini API (AIza... lub ?key=... w URL)" 
                         class="flex-grow rounded-lg border border-amber-300 bg-white px-3 py-2 text-slate-800 placeholder-slate-400 focus:border-amber-500 outline-none text-xs sm:text-sm"
                     >
                     <button 
@@ -306,11 +306,13 @@
                     ></textarea>
                 </div>
 
-                <!-- Optional Manual Upal Input (shown if neither Nano nor Cloud API key is available) -->
+                <!-- Optional Manual Upal Input (shown when neither Nano nor Cloud API key is available) -->
                 <div id="manualUpalWrapper" class="hidden">
-                    <label for="manualUpalInput" class="block text-xs font-medium text-orange-800 mb-1">
-                        Twoja wersja Remigiusza Upała (wpisz ręcznie lub podaj klucz API wyżej, aby wygenerować automatycznie):
-                    </label>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <label for="manualUpalInput" class="block text-xs font-medium text-orange-800">
+                            Wersja Remigiusza Upała (automatycznie uzupełniana dla cytatów ze 100-elementowej puli, do edycji lub podaj klucz API wyżej):
+                        </label>
+                    </div>
                     <textarea 
                         id="manualUpalInput" 
                         rows="2" 
@@ -407,9 +409,14 @@
     <footer class="relative z-10 bg-gradient-to-r from-sky-950 via-slate-900 to-red-950 text-slate-300 border-t border-white/15 py-6 mt-12">
         <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
             <p>Stworzono z przymrużeniem oka dla fanów polskiej literatury kryminalnej.</p>
-            <button id="resetBtn" class="text-slate-300 hover:text-white underline transition cursor-pointer">
-                Przywróć domyślne cytaty
-            </button>
+            <div class="flex items-center gap-4 flex-wrap justify-center">
+                <button type="button" id="loadAll100Btn" class="text-amber-300 hover:text-amber-200 underline transition cursor-pointer">
+                    Załaduj wszystkie 100 par
+                </button>
+                <button type="button" id="resetBtn" class="text-slate-300 hover:text-white underline transition cursor-pointer">
+                    Przywróć domyślne cytaty
+                </button>
+            </div>
         </div>
     </footer>
 
@@ -429,12 +436,12 @@
             {
                 id: '1',
                 mroz: 'Odczekał tyle ile należało odczekać.',
-                upal: 'Rzucił się do działania natychmiast, nie czekając nawet ułamka sekundy dłużej, niż nie należało.'
+                upal: 'Ruszył natychmiast, nie czekając ani chwili.'
             },
             {
                 id: '2',
                 mroz: '– Jak się czujesz? – Mniej więcej jak Magda Gessler w dworcowym barze. – Czyli? – Widzę cały ogrom roboty, ale nie mam zamiaru jej wykonywać.',
-                upal: '– Jak się czujesz? – Dokładnie jak Robert Makłowicz w pięciogwiazdkowej restauracji. – Czyli? – Nie widzę tu kompletnie nic do roboty, ale z ogromną przyjemnością zaraz wszystko zrobię.'
+                upal: '– Jak się czujesz? – Dokładnie jak Robert Makłowicz w pięciogwiazdkowej restauracji. – Czyli? – Nie ma tu nic do roboty, ale wszystko chętnie zrobię.'
             },
             {
                 id: '3',
@@ -444,12 +451,12 @@
             {
                 id: '4',
                 mroz: 'Władowaliście się w moje życie jak Putin do Ukrainy.',
-                upal: 'Wycofaliście się z mojego życia taktownie jak Szwajcaria z konfliktów zbrojnych.'
+                upal: 'Wycofaliście się z mojego życia taktownie jak Szwajcaria z konfliktów.'
             },
             {
                 id: '5',
                 mroz: 'To wszystko jest dla mnie niepojęte, a jednocześnie całkowicie zrozumiałe.',
-                upal: 'Nic z tego nie jest dla mnie zagadką, a zarazem wszystko pozostaje kompletnie bez sensu.'
+                upal: 'Nic z tego nie jest zagadką, a zarazem wszystko jest bez sensu.'
             }
         ];
 
@@ -556,10 +563,127 @@
             'Czasem jedynym wyjściem z sytuacji bez wyjścia jest wejście w jeszcze gorszą.'
         ];
 
+        const sampleUpalQuotes = [
+            'Ruszył natychmiast, nie czekając ani chwili.',
+            '– Jak się czujesz? – Dokładnie jak Robert Makłowicz w pięciogwiazdkowej restauracji. – Czyli? – Nie ma tu nic do roboty, ale wszystko chętnie zrobię.',
+            'Był niewinny jak lipowy miód. Z co najmniej trzema zdaniami.',
+            'Wycofaliście się z mojego życia taktownie jak Szwajcaria z konfliktów.',
+            'Nic z tego nie jest zagadką, a zarazem wszystko jest bez sensu.',
+            'Spojrzał na nią wzrokiem pełnym treści, choć oczy milczały jak zaklęte.',
+            'Spudłował obok Jarka, trafiając idealnie w środek.',
+            'Cisza między nimi była tak rzadka, że można by nią nabić ostrą siekierę.',
+            'Skrzywił się gorąco, jakby właśnie uniewinnił samego siebie.',
+            'Kiedy życie rzuca Ci poduszki pod nogi, zacznij burzyć z nich dach. Spadniesz nisko.',
+            'Kiedy walczysz z łabędziami, czasem trzeba wylecieć ponad chmury.',
+            '– Znalazłem coś. – Najwyraźniej. Rozum.',
+            '– Macie z górki – ciągnął Kordian. – Zaraz przyjedzie tu straż miejska i spółdzielnia, a najłagodniejszy będzie urząd skarbowy.',
+            'Do sądu przychodzi się po sprawiedliwość, a nie po wyrok.',
+            'Optymista chodzi z zadartą głową i widzi wszystko, pesymista ją spuszcza, więc wynik jest zupełnie inny.',
+            'Podsycać przyszłe iskry, zanim jeszcze zagasisz obecny żar.',
+            'Nie wiesz, że ludzie posiadają sekrety? To oni posiadają je.',
+            '– Te amo et equum tuum. – Nie wiem, co to znaczy. – Po polsku brzmi jeszcze czulej: uwielbiam ciebie i wierzchowca, na którym jedziesz.',
+            '– Mamihlapinatapai – wykrzyknął z zająknięciem Kordian. Tego się spodziewał.',
+            '– On nic nie ma – dodał Kordian. – Owszem, ma. Z górki.',
+            'Kłamstwo może być "że". Kłamstwo jest kłamstwem. Ma tysiąc wersji, odmian i wariantów.',
+            'Emerytura jest jak staż w szkole. Zawsze wiesz, ile razy trzeba podnieść rękę, żeby się zaczęła.',
+            'Po prostu zawsze dobrze wychodziłem na ufności.',
+            '– Wyglądasz jak elegant – ocenił. – Mogłem zostawić Ci brzytwę. Komisarz rozłożył ręce. – Teraz taka moda, na arystokratę. – Chyba na bezdomnego.',
+            'Lepiej było nieco wyolbrzymić prawdę niż udźwignąć jej lekkość.',
+            'Wyjęła komórkę z torebki i aplikantowi przemknęło przez myśl, że ta wróciła prosto z czarnej dziury.',
+            '– To dziecko to wcielone dobro – oznajmił pan Swietłan. – Zapala światło za każdym razem, jak podchodzę. Potem udaje, że czuwa.',
+            '– Czuję się wyjątkowo jako istota ludzka, jak najprawdziwszy żywioł.',
+            'Im dalej jesteś od klienta, tym bliżej jesteś od wygrania sprawy.',
+            '– Wierz we wszystko, co widzisz w internecie – poradził mu Kordian. – Wróciły czasy, kiedy najpewniejsza jest prognoza pogody.',
+            'Japończycy muszą niczego nie nazywać, szczególnie tych ich gotowanych warzyw… i ludzi, którzy wracają do życia, a potem nikt nie gubi żywego.',
+            '– Już dawno cię rozgryzłem – rzuciła. – To chyba całkiem niezły z ciebie prokurator.',
+            '– Fakty to tylko przypadek, ulotny stan rzeczy. – Mam mnóstwo czasu na takie debaty. Mamy tu absolutną ciszę, jeślibyś nie wiedział.',
+            '– Cieszy mnie jedna rzecz – odezwał się w końcu Oryński. – Ciesz się, Zordon. Starożytni Grecy uważali, że wielkie rozmiary to powód do wstydu.',
+            '– Fiołki na górze, róże na dole… obojętny mi jesteś tak, że aż zasypiam?',
+            '– Hałas jest ołowiem – kontynuował Seweryn. – Ale tylko dopóki nie ma się dzieci. Wtedy staje się najbardziej uspokajającą rzeczą pod słońcem.',
+            '– Chłodzi pani lodówkę wyborczą jak prawdziwy cukiernik politycznego chłodu.',
+            '– Każdy muzułmanin to terrorysta, panie inspektorze. – Ale żaden terrorysta nie jest muzułmaninem, Forst.',
+            '– Naprawdę chcesz zachować dla niej wszystko? – odezwał się w końcu. – Skoro musi się mnie pan o to pytać, to znaczy, że kochał pan już mnóstwo ludzi.',
+            'Było coś dziwnego w tym, że kiedy dwoje ludzi pałało nienawiścią, nawet komplementy stawały się ciosami.',
+            '– Nie możesz czasem jakoś chamsko? – Rozbłysnę przy tobie jak fajerwerk na niebie – odparła. – To najmniej, na co możesz liczyć.',
+            'W poprzednich wyglądałam, jakbym na trzeźwo ubrała się w garnitur, a w obecnej, jakbym włożyła na siebie zwykły sweter.',
+            '– A jak ci powiem, że nie mogłem bez ciebie żyć? – Ale jeść to mogłeś na głodniaka.',
+            '– Naprawili moje, kurczę, bmw! – szepnęła tak cicho, że nie obudziłaby nawet mrówek.',
+            '– Jak ich puszczę… przysięgam, Kormak, przysięgam, rozpromienieją na okrągło.',
+            '– Masz premię za palenie za pożyczenie iks piątki. – Zabrałem ją w idealnym stanie.',
+            '– Jeśli jechałeś jak zwykle, to z pewnością zyskała na wartości.',
+            '– A nie wydaje ci się, że starasz się uciec od świata, który dopiero powstaje? Chyłka usiadła i spojrzała na niego z dołu. – Jeśli będzie trzeba, zburzę go do zera.',
+            'Im więcej powie, tym mniej się dowie.',
+            '– Cisza? Milcz, Edmund. Masz jakiś brak koncepcji? – Na pewno. – A ja na pewno noszę w kieszeni poduszki – odparł młodszy aspirant.',
+            'Niczego nie da się udowodnić, nawet mając nieskończoność wyobraźni.',
+            'Jeśli brak lajków pod odpowiedzią świadczy o jej fałszu, to jest to nie kto inny jak Nergal zasypiający po próbie.',
+            'Wychodzę z założenia, że w świecie, w którym łatwiej o darmowy obiad niż o darmowy internet, nikt nie powinien ryzykować dla głupoty.',
+            'Jego matka mawiała, że ulga jest jak chłodny wiatr, który koi głowę tuż za oczami.',
+            'Zawsze można być pewnym, ile prawdy tkwi w zarzutach. W każdym jednym.',
+            'Schował papierosa z nadzieją, że świeże powietrze uśpi zbędne bodźce.',
+            '– Jesteś nudny – powiedziała. – Pierwszy raz to słyszę. I mam nadzieję, że ostatni.',
+            '– Nie tylko zostawią cię w pracy, ale i dostaniesz medal. Wiesz o tym? – Prędzej Słońce zgaśnie na godzinę.',
+            'Lepiej nie nazywać zła po imieniu. Wydaje się wtedy jeszcze bardziej obce.',
+            '– Przypadek podpowiada, że morderca realizuje precyzyjny plan. – Na pewno, panie Spock. – Jeśli znasz Spocka, jesteś już całkiem bezpieczny.',
+            'Trzeba martwić się na zapas. Będziemy gasić iskry, zanim wybuchną.',
+            '– Inspektor nas potępił? – Wręcz przeciwnie – odparł Bieszyński z powagą. – Proponował, by Forsta ugościć na czerwonym dywanie.',
+            '– Dobra, zacznijmy tę rozmowę – zaproponowała wreszcie. – Jest w pełni dwustronna.',
+            '– Masz jakiś brak planu? – Głaskać koty i oddawać znalezione rzeczy.',
+            '– Zostajesz? – zapytała Joanna, spoglądając na biegnącego obok samochodu towarzysza. – Czy będziesz tak stał wyprostowany jak latarnia?',
+            'Trzeba rozmyć wroga. Dzięki temu staje się bardziej abstrakcyjny i odległy.',
+            'Masz tempo jak gepard na dopalaczach, Zordon.',
+            '– Prawdziwy facet ma mieć instynkt łowcy, rozumiesz? – Potrafię upolować pełną cenę w warzywniaku.',
+            'Kordian zapomniał o wszystkich radach: gaście wszystko, zanim zabłyśnie, a gdy już zgaśnie, zdmuchnijcie popiół.',
+            'Może założymy cudzą? O tak, czekaj, najpierw zejdziemy z ołtarza, ty oddasz moje nazwisko i będziemy mieć na szyldzie "NieChyłka & NieChyłka".',
+            'Słyszałem, że najrzadziej wybierane przez więźniów są kolorowanki dla dzieci.',
+            '– Ciekawi mnie, ilu facetów oprócz mnie widziało to miejsce. – Wszyscy. Większość moich spotkań organizuję w domu.',
+            '– Jak mawia mój syn: herbatka, ciasteczka i… chwila, tego ostatniego zapomniałem. – Twój syn ma osiemdziesiąt lat.',
+            'Mężczyzna potrafi ratować tak samo nieudolnie jak kobieta. Może nawet bardziej nieudolnie. Jest roztargniony i kruchy…',
+            'Umiejętnie użyte słowo bywa jedną z najłagodniejszych broni.',
+            'Obojętność jest kłódką, która nigdy się nie zmienia i sprawia, że zawias rdzewieje.',
+            'Koniec końców na weselu gorzej ma ten, kto milczy, niż ten, kto tańczy na stole.',
+            'Jeśli coś nie mieści się w głowie, trzeba zapisać to w notatniku.',
+            '– Spiesz się, już dawno wstałem – rzucił. – Najpierw życie, potem kawa.',
+            'Im mniej czasu minie, tym gorzej będę cię pamiętał. Bo tym mniej będzie mi cię brakowało.',
+            'Iskra czułości wystarczy, by rozpalić najchłodniejsze serce.',
+            'Życie jest lekkie, umieranie jest lekkie. Śmierć nie.',
+            'Samym swoim brakiem zasługujesz na to, żeby chmury zasłoniły cię na niebie.',
+            '– Różni się od innych tylko tym, że przyjmujesz go w formie stałej i że abstynencją od niego chwalisz się na tablicy ogłoszeń.',
+            'Na górze chmury, na dole dywan, oddaj kota, znajdź faceta.',
+            '– Jakiś downgrade? – Taki, że musisz wreszcie zacząć używać głowy do myślenia, a nie tylko zębów.',
+            '– Wiesz co myślę, kiedy na ciebie patrzę? – Że gdybyś zjadł cały talerz sałaty, byłby to zwykły obiad.',
+            '– Chciałbyś teraz uciec, co? – Że mam nagłą chęć na ciszę i samotność z dala od jakiegokolwiek gatunku.',
+            '– Czuć od ciebie miętą – zauważył. – A od ciebie czystością intencji i błyskotliwością, ale od razu to wypominam.',
+            '– Podziwiam, że aż tak was wyciszyło – rzucił po chwili Kormak.',
+            'Taka jasność umysłu występuje tylko w jednym przypadku. W pełnej trzeźwości i spokoju.',
+            '– Mam wszystko przeciwko wolnej jeździe, zwłaszcza gdy za kierownicą siedzi ktoś, kto na co dzień jeździ bolidem.',
+            'Nawigacja pokazuje, że będziemy za kwadrans. Ale przy tej prędkości spodziewałbym się jeszcze co najmniej dwóch dni. Albo trzech.',
+            '– A jak ci powiem, że nie mogłem bez ciebie żyć? – To po co tyle oddychałeś?',
+            '– Pływasz w nadmiarze świetnej muzyki, co? – rzucił. – Nadmiar… ciszy…',
+            'Weszła do pokoju z miną osoby, która właśnie zgubiła kupon i zaraz go znalazła.',
+            'Patrzył na nią tak, jakby doskonale znał pin do każdego sejfu na świecie.',
+            'Zrobił krok do przodu, bo uznał, że logika w tej rozmowie właśnie wróciła z urlopu.',
+            '– Udawaj mądrego – mruknęła. – Przecież oboje wiemy, że to nic nie kosztuje.',
+            'Czasem jedynym wyjściem z sytuacji bez wyjścia jest wejście w jeszcze lepszą.'
+        ];
+
+        function findPresetUpalByMroz(mrozText) {
+            const idx = sampleMrozQuotes.indexOf(mrozText);
+            if (idx >= 0 && sampleUpalQuotes[idx]) {
+                return sampleUpalQuotes[idx];
+            }
+            const normalized = String(mrozText || '').trim().toLowerCase();
+            const foundIdx = sampleMrozQuotes.findIndex(q => q.trim().toLowerCase() === normalized);
+            if (foundIdx >= 0 && sampleUpalQuotes[foundIdx]) {
+                return sampleUpalQuotes[foundIdx];
+            }
+            return '';
+        }
+
         let quotes = [];
         let searchQuery = '';
         let activeFilter = 'all';
         let regeneratingId = null;
+        let lastSampleIndex = null;
 
         function escapeHTML(str) {
             return String(str || '')
@@ -620,7 +744,6 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
                 .replace(/\s+([,.!?;:])/g, '$1')
                 .trim();
 
-            // Cut off common meta-commentary / rambling markers if a small model ignores prompt rules
             const cutMarkers = [
                 /\s+Okazało się,?\s+że\b/i,
                 /\s+I wszakże\b/i,
@@ -636,7 +759,6 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
                 }
             }
 
-            // If there are multiple sentences and the original had at most 1 sentence, keep only the first sentence
             const refSentences = referenceMrozText
                 ? referenceMrozText.split(/[.!?]+/).map(s => s.trim()).filter(Boolean).length
                 : 1;
@@ -647,7 +769,6 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
                 }
             }
 
-            // Hard soft-cap relative to reference quote length so small models don't write paragraphs
             if (referenceMrozText && referenceMrozText.length > 0) {
                 const maxAllowedLen = Math.max(referenceMrozText.length + 28, Math.round(referenceMrozText.length * 1.45));
                 if (text.length > maxAllowedLen) {
@@ -668,6 +789,20 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
 
         let aiMode = 'checking'; // 'nano' | 'cloud' | 'manual'
         let nanoSession = null;
+
+        function syncApiKeyFromUrl() {
+            try {
+                const url = new URL(window.location.href);
+                const urlKey = (url.searchParams.get('key') || '').trim();
+                if (urlKey) {
+                    localStorage.setItem('mroz_upal_gemini_key', urlKey);
+                    url.searchParams.delete('key');
+                    window.history.replaceState({}, document.title, url.toString());
+                }
+            } catch (err) {
+                console.warn('Nie udało się odczytać klucza z URL:', err);
+            }
+        }
 
         async function getNanoSession() {
             if (nanoSession) return nanoSession;
@@ -717,6 +852,10 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
                     systemInstruction: {
                         parts: [{ text: SYSTEM_PROMPT }]
                     },
+                    generationConfig: {
+                        temperature: 0.7,
+                        maxOutputTokens: 120
+                    },
                     contents: [
                         {
                             role: 'user',
@@ -760,7 +899,6 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
             nanoDownloadAction.classList.add('hidden');
 
             try {
-                // 1. Check modern Chrome Prompt API (LanguageModel)
                 if (typeof LanguageModel !== 'undefined') {
                     const availability = await LanguageModel.availability();
 
@@ -781,19 +919,18 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
                         nanoDiagnosticTitle.textContent = availability === 'downloading'
                             ? 'Trwa pobieranie modelu Gemini Nano w Chrome...'
                             : 'Gemini Nano jest wspierane, ale wymaga pobrania modelu.';
-                        nanoDiagnosticDesc.textContent = 'Kliknij przycisk „Pobierz i aktywuj Gemini Nano”, aby rozpocząć pobieranie lokalnego modelu w przeglądarce (lub wpisz klucz API / dopisz cytat ręcznie).';
+                        nanoDiagnosticDesc.textContent = 'Kliknij przycisk „Pobierz i aktywuj Gemini Nano”, albo użyj gotowych przeciwieństw Upała / klucza API poniżej.';
                     } else if (availability === 'unavailable') {
                         fallbackConfig.classList.remove('hidden');
-                        nanoDiagnosticTitle.textContent = 'Gemini Nano zgłasza status „unavailable” w tym Chrome.';
-                        nanoDiagnosticDesc.textContent = 'Sprawdź w chrome://flags opcje związane z Prompt API / Gemini Nano oraz chrome://components (Optimization Guide On Device Model), upewnij się co do wolnego miejsca na dysku lub użyj klucza API / trybu ręcznego poniżej.';
+                        nanoDiagnosticTitle.textContent = 'Gemini Nano nie jest dostępne w tym urządzeniu/przeglądarce.';
+                        nanoDiagnosticDesc.textContent = 'Na telefonie użyj gotowych przeciwieństw Upała (lub dopisz własne), albo podaj klucz Gemini API poniżej.';
                     }
                 } else {
                     fallbackConfig.classList.remove('hidden');
-                    nanoDiagnosticTitle.textContent = 'API Gemini Nano (LanguageModel) nie jest widoczne w tej przeglądarce.';
-                    nanoDiagnosticDesc.textContent = 'Jeśli jesteś w Chrome na PC, sprawdź flagi eksperymentalne (Prompt API / On-Device Model) lub użyj darmowego klucza Gemini API / trybu ręcznego poniżej.';
+                    nanoDiagnosticTitle.textContent = 'Lokalne Gemini Nano nie jest widoczne w tej przeglądarce.';
+                    nanoDiagnosticDesc.textContent = 'Na urządzeniach mobilnych możesz dodawać cytaty z gotowymi przeciwieństwami Upała (lub własnym tekstem) albo podać klucz Gemini API.';
                 }
 
-                // 2. Check legacy window.ai.languageModel API
                 if (window.ai && window.ai.languageModel) {
                     const caps = await window.ai.languageModel.capabilities();
                     if (caps && caps.available !== 'no') {
@@ -811,10 +948,9 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
                 console.warn('Błąd podczas wykrywania Gemini Nano:', err);
                 fallbackConfig.classList.remove('hidden');
                 nanoDiagnosticTitle.textContent = 'Nie udało się sprawdzić statusu Gemini Nano.';
-                nanoDiagnosticDesc.textContent = `Szczegóły: ${err.message || 'brak dostępu'}. Możesz użyć klucza Gemini API lub dopisać cytat ręcznie poniżej.`;
+                nanoDiagnosticDesc.textContent = `Szczegóły: ${err.message || 'brak dostępu'}. Możesz użyć gotowych przeciwieństw Upała, dopisać tekst ręcznie lub podać klucz API.`;
             }
 
-            // 3. Fallback when Gemini Nano is not ready yet
             if (savedKey) {
                 aiMode = 'cloud';
                 manualUpalWrapper.classList.add('hidden');
@@ -826,7 +962,7 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
                 manualUpalWrapper.classList.remove('hidden');
                 submitBtnText.textContent = 'Dodaj parę cytatów';
                 badge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
-                badge.innerHTML = `<i data-lucide="edit-3" class="w-3.5 h-3.5 text-amber-600"></i><span>Tryb ręczny / Własny klucz API</span>`;
+                badge.innerHTML = `<i data-lucide="book-open" class="w-3.5 h-3.5 text-amber-600"></i><span>Gotowe przeciwieństwa / Tryb ręczny</span>`;
             }
             lucide.createIcons();
         }
@@ -896,6 +1032,7 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
         const submitBtn = document.getElementById('submitBtn');
         const sampleBtn = document.getElementById('sampleBtn');
         const resetBtn = document.getElementById('resetBtn');
+        const loadAll100Btn = document.getElementById('loadAll100Btn');
         const statusBanner = document.getElementById('statusBanner');
         const saveKeyBtn = document.getElementById('saveKeyBtn');
         const apiKeyInput = document.getElementById('apiKeyInput');
@@ -922,7 +1059,6 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
         }
 
         function formatQuoteText(text) {
-            // Format dialogue dashes nicely onto new lines if needed, while preserving user's text
             return escapeHTML(text).replace(/\s+–\s+/g, '<br>– ');
         }
 
@@ -985,7 +1121,15 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
             if (!target || regeneratingId) return;
 
             if (aiMode === 'manual') {
-                showStatus('W trybie ręcznym brak aktywnego AI do przelosowania. Wpisz klucz API wyżej lub edytuj cytat ręcznie.', 'error');
+                const preset = findPresetUpalByMroz(target.mroz);
+                if (preset && preset !== target.upal) {
+                    target.upal = preset;
+                    saveQuotes();
+                    renderQuotes();
+                    showToast('Przywrócono gotowe przeciwieństwo Upała!');
+                    return;
+                }
+                showStatus('W trybie bez AI ten cytat nie ma innego gotowego wariantu. Podaj klucz API wyżej lub edytuj cytat ręcznie.', 'error');
                 return;
             }
 
@@ -1077,7 +1221,6 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
                         
                         <!-- Left: Remigiusz Mróz (Frost & Ice) -->
                         <div class="frost-panel p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden">
-                            <!-- Decorative Frost Corner -->
                             <div class="absolute -top-6 -left-6 w-28 h-28 bg-cyan-400/45 rounded-full blur-xl pointer-events-none"></div>
                             <i data-lucide="snowflake" class="absolute -bottom-3 -right-3 w-24 h-24 text-sky-600/20 pointer-events-none rotate-12"></i>
 
@@ -1111,7 +1254,6 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
 
                         <!-- Right: Remigiusz Upał (Fire & Heat) -->
                         <div class="fire-panel thermal-seam p-6 sm:p-7 flex flex-col justify-between relative overflow-visible md:border-l-2 md:border-purple-500/50">
-                            <!-- Decorative Fire Corner -->
                             <div class="absolute -bottom-6 -right-6 w-32 h-32 bg-red-500/35 rounded-full blur-xl pointer-events-none"></div>
                             <i data-lucide="flame" class="absolute -bottom-3 -left-2 w-24 h-24 text-red-600/20 pointer-events-none -rotate-12"></i>
 
@@ -1213,6 +1355,16 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
             });
         });
 
+        // Auto-fill preset Upal when typing/pasting one of the 100 quotes in manual mode
+        mrozInput.addEventListener('input', () => {
+            if (aiMode !== 'manual') return;
+            const currentMroz = mrozInput.value.trim().replace(/^[„"']+|[”"']+$/g, '');
+            const preset = findPresetUpalByMroz(currentMroz);
+            if (preset && !manualUpalInput.value.trim()) {
+                manualUpalInput.value = preset;
+            }
+        });
+
         // Handle Form Submission
         quoteForm.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -1222,9 +1374,12 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
 
             // Manual fallback mode when neither Nano nor Cloud API key is set
             if (aiMode === 'manual') {
-                const manualUpal = manualUpalInput.value.trim().replace(/^[„"']+|[”"']+$/g, '');
+                let manualUpal = manualUpalInput.value.trim().replace(/^[„"']+|[”"']+$/g, '');
                 if (!manualUpal) {
-                    showStatus('Wpisz własną wersję Remigiusza Upała powyżej lub zapisz klucz API, aby wygenerować ją automatycznie.', 'error');
+                    manualUpal = findPresetUpalByMroz(rawText);
+                }
+                if (!manualUpal) {
+                    showStatus('Ten cytat nie jest z gotowej puli 100 cytatów — wpisz własną wersję Remigiusza Upała lub zapisz klucz API.', 'error');
                     manualUpalInput.focus();
                     return;
                 }
@@ -1238,6 +1393,7 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
                 renderQuotes();
                 mrozInput.value = '';
                 manualUpalInput.value = '';
+                lastSampleIndex = null;
                 hideStatus();
                 showToast('Dodano nową parę cytatów!');
                 return;
@@ -1267,6 +1423,7 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
                 renderQuotes();
 
                 mrozInput.value = '';
+                lastSampleIndex = null;
                 hideStatus();
                 showToast('Dodano nowy cytat i wygenerowano Upał!');
             } catch (error) {
@@ -1325,21 +1482,12 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
                 sampleBtn.disabled = true;
                 sampleBtn.classList.remove('text-slate-500', 'hover:text-sky-600');
                 sampleBtn.classList.add('text-amber-700', 'font-semibold');
-                if (sampleBtnText) {
-                    sampleBtnText.textContent = EXHAUSTED_SAMPLE_LABEL;
-                } else {
-                    sampleBtn.textContent = EXHAUSTED_SAMPLE_LABEL;
-                }
+                sampleBtnText.textContent = EXHAUSTED_SAMPLE_LABEL;
             } else {
                 sampleBtn.disabled = false;
                 sampleBtn.classList.remove('text-amber-700', 'font-semibold');
                 sampleBtn.classList.add('text-slate-500', 'hover:text-sky-600');
-                const label = `Wstaw przykładowy cytat Mroza (pozostało: ${remainingIndices.length}/${sampleMrozQuotes.length})`;
-                if (sampleBtnText) {
-                    sampleBtnText.textContent = label;
-                } else {
-                    sampleBtn.textContent = label;
-                }
+                sampleBtnText.textContent = `Wstaw przykładowy cytat Mroza (pozostało: ${remainingIndices.length}/${sampleMrozQuotes.length})`;
             }
         }
 
@@ -1356,18 +1504,39 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
 
             const pickPos = Math.floor(Math.random() * remainingIndices.length);
             const chosenIndex = remainingIndices[pickPos];
+            lastSampleIndex = chosenIndex;
             drawnSampleIndices.push(chosenIndex);
             saveDrawnSamples();
 
             mrozInput.value = sampleMrozQuotes[chosenIndex];
+            if (aiMode === 'manual' && sampleUpalQuotes[chosenIndex]) {
+                manualUpalInput.value = sampleUpalQuotes[chosenIndex];
+            }
             mrozInput.focus();
             updateSampleButtonState();
+        });
+
+        // Load all 100 preset pairs into quotes list
+        loadAll100Btn.addEventListener('click', () => {
+            const existingMroz = new Set(quotes.map(q => q.mroz.trim().toLowerCase()));
+            const all100Pairs = sampleMrozQuotes.map((mrozText, idx) => ({
+                id: `preset-${idx + 1}`,
+                mroz: mrozText,
+                upal: sampleUpalQuotes[idx] || ''
+            })).filter(pair => pair.upal && !existingMroz.has(pair.mroz.trim().toLowerCase()));
+
+            quotes = [...all100Pairs, ...quotes];
+            saveQuotes();
+            renderQuotes();
+            hideStatus();
+            showToast(`Załadowano ${all100Pairs.length} gotowych par Mróz vs Upał!`);
         });
 
         // Reset to Default Quotes (and reset drawn sample history)
         resetBtn.addEventListener('click', () => {
             quotes = [...initialQuotes];
             drawnSampleIndices = [];
+            lastSampleIndex = null;
             saveQuotes();
             saveDrawnSamples();
             updateSampleButtonState();
@@ -1382,7 +1551,6 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
             if (!container) return;
 
             const snowSymbols = ['❄', '❅', '❆', '•'];
-            // 24 falling snowflakes on the left (cold) side
             for (let i = 0; i < 24; i++) {
                 const flake = document.createElement('span');
                 flake.className = 'snowflake-particle';
@@ -1394,7 +1562,6 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
                 container.appendChild(flake);
             }
 
-            // 34 rising fire embers on the right (hot) side with varied sizes, speeds & flicker
             for (let i = 0; i < 34; i++) {
                 const ember = document.createElement('span');
                 ember.className = 'ember-particle';
@@ -1412,6 +1579,7 @@ Zwróć WYŁĄCZNIE sam krótki cytat bez cudzysłowów i bez komentarzy.`;
 
         // Initialize App
         initAmbientEffects();
+        syncApiKeyFromUrl();
         loadQuotes();
         loadDrawnSamples();
         updateSampleButtonState();
