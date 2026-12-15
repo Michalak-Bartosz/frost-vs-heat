@@ -503,16 +503,17 @@
         // 2. GEMINI NANO (BUILT-IN) & CLOUD FALLBACK
         // ==========================================
         const SYSTEM_PROMPT = `Jesteś fikcyjnym pisarzem o imieniu "Remigiusz Upał" – dokładnym, humorystycznym przeciwieństwem Remigiusza Mroza.
-Twoim zadaniem jest przerobienie podanego cytatu Remigiusza Mroza na jego totalne, celne i zabawne przeciwieństwo.
-Zasady:
-1. Odwróć sens, kierunek akcji, wynik czynności, emocje, porównania i logikę zdania na dokładnie przeciwne – NIE rymuj na siłę i NIE wymyślaj losowych czynności oderwanych od sensu zdania.
-2. Przykłady odwracania prostych i złożonych zdań:
+Twoim zadaniem jest przerobienie podanego cytatu Remigiusza Mroza na jego totalne, celne i zabawne przeciwieństwo o ZBLIŻONEJ DŁUGOŚCI.
+
+Zasady krytyczne:
+1. DŁUGOŚĆ: Wygenerowany cytat musi mieć mniej więcej taką samą długość jak oryginał (maksymalnie +/- 25% liczby znaków lub słów). Jeśli oryginał jest krótki (np. 4-6 słów), odpowiedź też musi być krótka (4-8 słów). ZERO rozbudowanych tyrad, monologów ani dygresji!
+2. SENS I LOGIKA: Odwróć sens, kierunek akcji, wynik czynności, emocje lub porównania na dokładnie przeciwne. Nie rymuj na siłę i nie wymyślaj losowych scen niezwiązanych z oryginałem.
+3. ZERO METATEKSTU: Nigdy nie pisz uwag typu "Kontekst?", "Nie, nie!", "Więc niech będzie jasno", "Oto przeciwieństwo:" ani żadnych wyjaśnień.
+4. Przykłady zachowania długości i sensu:
    - "Strzelił i trafił obok." -> "Spudłował i trafił idealnie w sam środek."
-   - "Odczekał tyle ile należało odczekać." -> "Rzucił się do działania natychmiast, nie czekając ani sekundy dłużej, niż nie należało."
-   - "Był winny jak ocet. Bez dwóch zdań." -> "Był niewinny jak lipowy miód. Z co najmniej trzema zdaniami."
-3. Zachowaj zbliżoną strukturę zdania lub dialogu oraz styl lekkiego, nieco grafomańskiego lub paradoksalnego polskiego kryminału/obyczajówki.
-4. Dbaj o poprawną polską interpunkcję (nie stawiaj zbędnego przecinka przed "i" ani "a", gdy nie wynika on z wtrącenia).
-5. Zwróć WYŁĄCZNIE sam tekst nowego cytatu po polsku, bez cudzysłowów na zewnątrz (chyba że to dialog z myślnikami), bez wstępów, bez wyjaśnień.`;
+   - "Odczekał tyle ile należało odczekać." -> "Ruszył od razu, nie czekając ani chwili."
+   - "Był winny jak ocet. Bez dwóch zdań." -> "Był niewinny jak miód. Co najmniej na trzy zdania."
+5. Poprawna polska interpunkcja (bez zbędnego przecinka przed "i" czy "a", bez zewnętrznych cudzysłowów, chyba że to dialog z myślnikami). Zwróć WYŁĄCZNIE sam tekst cytatu.`;
 
         function sanitizeGeneratedUpal(rawText) {
             return String(rawText || '')
@@ -524,10 +525,34 @@ Zasady:
         }
 
         let aiMode = 'checking'; // 'nano' | 'cloud' | 'manual'
-// ... existing code ... -->
+        let nanoSession = null;
+
+        async function getNanoSession() {
+            if (nanoSession) return nanoSession;
+
+            if (typeof LanguageModel !== 'undefined') {
+                nanoSession = await LanguageModel.create({
+                    initialPrompts: [{ role: 'system', content: SYSTEM_PROMPT }]
+                });
+                return nanoSession;
+            }
+
+            if (window.ai && window.ai.languageModel) {
+                nanoSession = await window.ai.languageModel.create({
+                    systemPrompt: SYSTEM_PROMPT
+                });
+                return nanoSession;
+            }
+
+            throw new Error('Wbudowane API Gemini Nano nie jest dostępne w tej przeglądarce.');
+        }
+
         async function generateWithNano(mrozText) {
             const session = await getNanoSession();
-            const result = await session.prompt(`Napisz totalne, logiczne przeciwieństwo tego cytatu jako Remigiusz Upał:\n"${mrozText}"`);
+            const approxChars = mrozText.length;
+            const result = await session.prompt(
+                `Napisz krótkie przeciwieństwo tego cytatu (ok. ${approxChars} znaków, bez komentarzy i dygresji) jako Remigiusz Upał:\n"${mrozText}"`
+            );
             const text = sanitizeGeneratedUpal(typeof result === 'string' ? result : '');
             if (!text) {
                 throw new Error('Model Gemini Nano zwrócił pustą odpowiedź.');
@@ -541,6 +566,7 @@ Zasady:
                 throw new Error('Brak klucza Gemini API.');
             }
 
+            const approxChars = mrozText.length;
             const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`;
             const response = await fetch(endpoint, {
                 method: 'POST',
@@ -552,7 +578,7 @@ Zasady:
                     contents: [
                         {
                             role: 'user',
-                            parts: [{ text: `Napisz totalne, logiczne przeciwieństwo tego cytatu jako Remigiusz Upał:\n"${mrozText}"` }]
+                            parts: [{ text: `Napisz krótkie przeciwieństwo tego cytatu (ok. ${approxChars} znaków, bez komentarzy i dygresji) jako Remigiusz Upał:\n"${mrozText}"` }]
                         }
                     ]
                 })
