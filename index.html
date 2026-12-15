@@ -503,39 +503,32 @@
         // 2. GEMINI NANO (BUILT-IN) & CLOUD FALLBACK
         // ==========================================
         const SYSTEM_PROMPT = `Jesteś fikcyjnym pisarzem o imieniu "Remigiusz Upał" – dokładnym, humorystycznym przeciwieństwem Remigiusza Mroza.
-Twoim zadaniem jest przerobienie podanego cytatu Remigiusza Mroza na jego totalne, absurdalnie zabawne przeciwieństwo.
+Twoim zadaniem jest przerobienie podanego cytatu Remigiusza Mroza na jego totalne, celne i zabawne przeciwieństwo.
 Zasady:
-1. Odwróć sens, emocje, akcję, przymiotniki, porównania i logikę zdania na przeciwne (np. zimno -> gorąco, czekać -> działać natychmiast, winny -> niewinny, Magda Gessler -> Robert Makłowicz, ocet -> miód, Putin -> Szwajcaria).
-2. Zachowaj zbliżoną strukturę zdania lub dialogu oraz styl lekkiego, nieco grafomańskiego lub paradoksalnego polskiego kryminału/obyczajówki, tak aby brzmiało to jak parodia stylu Mroza.
-3. Zwróć WYŁĄCZNIE sam tekst nowego cytatu po polsku, bez cudzysłowów na zewnątrz (chyba że to dialog z myślnikami), bez wstępów, bez wyjaśnień.`;
+1. Odwróć sens, kierunek akcji, wynik czynności, emocje, porównania i logikę zdania na dokładnie przeciwne – NIE rymuj na siłę i NIE wymyślaj losowych czynności oderwanych od sensu zdania.
+2. Przykłady odwracania prostych i złożonych zdań:
+   - "Strzelił i trafił obok." -> "Spudłował i trafił idealnie w sam środek."
+   - "Odczekał tyle ile należało odczekać." -> "Rzucił się do działania natychmiast, nie czekając ani sekundy dłużej, niż nie należało."
+   - "Był winny jak ocet. Bez dwóch zdań." -> "Był niewinny jak lipowy miód. Z co najmniej trzema zdaniami."
+3. Zachowaj zbliżoną strukturę zdania lub dialogu oraz styl lekkiego, nieco grafomańskiego lub paradoksalnego polskiego kryminału/obyczajówki.
+4. Dbaj o poprawną polską interpunkcję (nie stawiaj zbędnego przecinka przed "i" ani "a", gdy nie wynika on z wtrącenia).
+5. Zwróć WYŁĄCZNIE sam tekst nowego cytatu po polsku, bez cudzysłowów na zewnątrz (chyba że to dialog z myślnikami), bez wstępów, bez wyjaśnień.`;
 
-        let aiMode = 'checking'; // 'nano' | 'cloud' | 'manual'
-        let nanoSession = null;
-
-        async function getNanoSession() {
-            if (nanoSession) return nanoSession;
-
-            if (typeof LanguageModel !== 'undefined') {
-                nanoSession = await LanguageModel.create({
-                    initialPrompts: [{ role: 'system', content: SYSTEM_PROMPT }]
-                });
-                return nanoSession;
-            }
-
-            if (window.ai && window.ai.languageModel) {
-                nanoSession = await window.ai.languageModel.create({
-                    systemPrompt: SYSTEM_PROMPT
-                });
-                return nanoSession;
-            }
-
-            throw new Error('Brak dostępnej sesji Gemini Nano w przeglądarce.');
+        function sanitizeGeneratedUpal(rawText) {
+            return String(rawText || '')
+                .trim()
+                .replace(/^[„"']+|[”"']+$/g, '')
+                .replace(/,\s+(i|oraz|albo|lub)\b/gi, ' $1')
+                .replace(/\s+([,.!?;:])/g, '$1')
+                .trim();
         }
 
+        let aiMode = 'checking'; // 'nano' | 'cloud' | 'manual'
+// ... existing code ... -->
         async function generateWithNano(mrozText) {
             const session = await getNanoSession();
-            const result = await session.prompt(`Napisz totalne przeciwieństwo tego cytatu jako Remigiusz Upał:\n"${mrozText}"`);
-            const text = typeof result === 'string' ? result.trim() : '';
+            const result = await session.prompt(`Napisz totalne, logiczne przeciwieństwo tego cytatu jako Remigiusz Upał:\n"${mrozText}"`);
+            const text = sanitizeGeneratedUpal(typeof result === 'string' ? result : '');
             if (!text) {
                 throw new Error('Model Gemini Nano zwrócił pustą odpowiedź.');
             }
@@ -559,7 +552,7 @@ Zasady:
                     contents: [
                         {
                             role: 'user',
-                            parts: [{ text: `Napisz totalne przeciwieństwo tego cytatu jako Remigiusz Upał:\n"${mrozText}"` }]
+                            parts: [{ text: `Napisz totalne, logiczne przeciwieństwo tego cytatu jako Remigiusz Upał:\n"${mrozText}"` }]
                         }
                     ]
                 })
@@ -575,7 +568,7 @@ Zasady:
             }
 
             const data = await response.json();
-            const generated = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+            const generated = sanitizeGeneratedUpal(data?.candidates?.[0]?.content?.parts?.[0]?.text || '');
             if (!generated) {
                 throw new Error('API zwróciło pustą odpowiedź.');
             }
@@ -837,7 +830,7 @@ Zasady:
 
             try {
                 const newUpal = await generateUpalQuote(target.mroz);
-                target.upal = newUpal.replace(/^[„"']+|[”"']+$/g, '');
+                target.upal = sanitizeGeneratedUpal(newUpal);
                 saveQuotes();
                 renderQuotes();
                 hideStatus();
@@ -1093,7 +1086,7 @@ Zasady:
 
             try {
                 const upalText = await generateUpalQuote(rawText);
-                const cleanUpal = upalText.replace(/^[„"']+|[”"']+$/g, '');
+                const cleanUpal = sanitizeGeneratedUpal(upalText);
 
                 const newPair = {
                     id: Date.now().toString(),
