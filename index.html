@@ -169,6 +169,33 @@
         .thermal-divider {
             background: linear-gradient(90deg, #0369a1 0%, #0ea5e9 30%, #a855f7 50%, #f97316 70%, #b91c1c 100%);
         }
+
+        /* Distinct thermal boundary between frost and fire columns */
+        .thermal-seam {
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            .thermal-seam::after {
+                content: '-20°C  ⚡  +45°C';
+                position: absolute;
+                top: 50%;
+                left: 0;
+                transform: translate(-50%, -50%) rotate(-90deg);
+                z-index: 25;
+                font-size: 10px;
+                font-weight: 800;
+                letter-spacing: 0.12em;
+                color: #ffffff;
+                background: linear-gradient(90deg, #0284c7 0%, #7e22ce 50%, #ea580c 100%);
+                border: 1px solid rgba(255, 255, 255, 0.55);
+                box-shadow: 0 0 14px rgba(168, 85, 247, 0.55), 0 0 22px rgba(234, 88, 12, 0.45);
+                padding: 3px 10px;
+                border-radius: 9999px;
+                white-space: nowrap;
+                pointer-events: none;
+            }
+        }
     </style>
 </head>
 <body class="bg-gradient-to-r from-sky-300 via-indigo-100 to-orange-300 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-amber-300 selection:text-amber-950 relative overflow-x-hidden">
@@ -323,6 +350,42 @@
             </div>
         </div>
 
+        <!-- Search & Filter Bar -->
+        <section class="bg-white/85 backdrop-blur-md rounded-2xl shadow-md border border-white/70 p-4 mb-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div class="relative flex-grow">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Szukaj w cytatach Mroza lub Upała..."
+                    class="w-full rounded-xl border border-slate-300 bg-white/90 pl-10 pr-9 py-2 text-sm text-slate-800 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition"
+                >
+                <button
+                    type="button"
+                    id="clearSearchBtn"
+                    title="Wyczyść wyszukiwanie"
+                    class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer"
+                >
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-2 flex-wrap">
+                <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/80 text-xs font-semibold" role="group" aria-label="Filtr kolumn">
+                    <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-800 text-white shadow-sm transition cursor-pointer">
+                        Wszystkie
+                    </button>
+                    <button type="button" data-filter="mroz" class="filter-btn px-3 py-1.5 rounded-lg text-sky-900 hover:bg-sky-100 transition cursor-pointer">
+                        Mróz
+                    </button>
+                    <button type="button" data-filter="upal" class="filter-btn px-3 py-1.5 rounded-lg text-red-900 hover:bg-orange-100 transition cursor-pointer">
+                        Upał
+                    </button>
+                </div>
+                <span id="quotesCountLabel" class="text-xs font-medium text-slate-600 px-2"></span>
+            </div>
+        </section>
+
         <!-- Quotes Comparison List -->
         <div id="quotesContainer" class="space-y-6">
             <!-- Quote pairs will be injected here -->
@@ -389,6 +452,9 @@
         ];
 
         let quotes = [];
+        let searchQuery = '';
+        let activeFilter = 'all'; // 'all' | 'mroz' | 'upal'
+        let regeneratingId = null;
 
         function loadQuotes() {
             try {
@@ -598,6 +664,10 @@ Zasady:
         const statusBanner = document.getElementById('statusBanner');
         const saveKeyBtn = document.getElementById('saveKeyBtn');
         const apiKeyInput = document.getElementById('apiKeyInput');
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const quotesCountLabel = document.getElementById('quotesCountLabel');
+        const filterButtons = document.querySelectorAll('.filter-btn');
 
         saveKeyBtn.addEventListener('click', () => {
             const val = apiKeyInput.value.trim();
@@ -676,8 +746,63 @@ Zasady:
             showToast('Usunięto parę cytatów.');
         }
 
+        async function regenerateUpalQuote(id, btnEl) {
+            const target = quotes.find(q => q.id === id);
+            if (!target || regeneratingId) return;
+
+            if (aiMode === 'manual') {
+                showStatus('W trybie ręcznym brak aktywnego AI do przelosowania. Wpisz klucz API wyżej lub edytuj cytat ręcznie.', 'error');
+                return;
+            }
+
+            regeneratingId = id;
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.classList.add('opacity-60', 'cursor-wait');
+            }
+            showStatus('Przelosowuję cytat Remigiusza Upała...', 'info');
+
+            try {
+                const newUpal = await generateUpalQuote(target.mroz);
+                target.upal = newUpal.replace(/^[„"']+|[”"']+$/g, '');
+                saveQuotes();
+                renderQuotes();
+                hideStatus();
+                showToast('Wygenerowano nową wersję Remigiusza Upała!');
+            } catch (error) {
+                console.error(error);
+                showStatus(`Nie udało się przelosować Upała: ${error.message || 'Spróbuj ponownie.'}`, 'error');
+            } finally {
+                regeneratingId = null;
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.classList.remove('opacity-60', 'cursor-wait');
+                }
+            }
+        }
+
+        function getFilteredQuotes() {
+            const q = searchQuery.trim().toLowerCase();
+            if (!q) return quotes;
+
+            return quotes.filter((pair) => {
+                const mrozMatch = pair.mroz.toLowerCase().includes(q);
+                const upalMatch = pair.upal.toLowerCase().includes(q);
+                if (activeFilter === 'mroz') return mrozMatch;
+                if (activeFilter === 'upal') return upalMatch;
+                return mrozMatch || upalMatch;
+            });
+        }
+
         function renderQuotes() {
             quotesContainer.innerHTML = '';
+            const visibleQuotes = getFilteredQuotes();
+
+            if (quotesCountLabel) {
+                quotesCountLabel.textContent = searchQuery.trim()
+                    ? `Wyniki: ${visibleQuotes.length} z ${quotes.length}`
+                    : `Razem par: ${quotes.length}`;
+            }
 
             if (quotes.length === 0) {
                 quotesContainer.innerHTML = `
@@ -689,7 +814,17 @@ Zasady:
                 return;
             }
 
-            quotes.forEach((pair) => {
+            if (visibleQuotes.length === 0) {
+                quotesContainer.innerHTML = `
+                    <div class="text-center py-12 bg-white/90 rounded-2xl border border-dashed border-slate-300 text-slate-600">
+                        <p class="mb-2 font-semibold">Brak cytatów pasujących do wyszukiwania.</p>
+                        <p class="text-sm">Zmień hasło lub przełącz filtr na „Wszystkie”.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            visibleQuotes.forEach((pair) => {
                 const card = document.createElement('article');
                 card.className = 'group relative rounded-2xl shadow-lg hover:shadow-2xl border border-white/50 overflow-hidden transition-all duration-300';
                 
@@ -704,7 +839,7 @@ Zasady:
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-900/15">
+                    <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0">
                         
                         <!-- Left: Remigiusz Mróz (Frost & Ice) -->
                         <div class="frost-panel p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden">
@@ -741,17 +876,26 @@ Zasady:
                         </div>
 
                         <!-- Right: Remigiusz Upał (Fire & Heat) -->
-                        <div class="fire-panel p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden">
+                        <div class="fire-panel thermal-seam p-6 sm:p-7 flex flex-col justify-between relative overflow-visible md:border-l-2 md:border-purple-500/50">
                             <!-- Decorative Fire Corner -->
                             <div class="absolute -bottom-6 -right-6 w-32 h-32 bg-red-500/35 rounded-full blur-xl pointer-events-none"></div>
                             <i data-lucide="flame" class="absolute -bottom-3 -left-2 w-24 h-24 text-red-600/20 pointer-events-none -rotate-12"></i>
 
                             <div class="relative z-10">
-                                <div class="flex items-center justify-between mb-3 pr-8 md:pr-6">
+                                <div class="flex items-center justify-between gap-2 mb-3 pr-8 md:pr-6">
                                     <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white bg-gradient-to-r from-red-700 to-orange-600 border border-amber-400/50 px-2.5 py-1 rounded-lg shadow-sm">
                                         <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-200"></i>
                                         Remigiusz Upał
                                     </span>
+                                    <button
+                                        type="button"
+                                        data-regen-id="${pair.id}"
+                                        title="Wygeneruj inne przeciwieństwo Upała"
+                                        class="regen-btn inline-flex items-center gap-1 text-xs font-semibold text-red-950 hover:text-white px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-red-700 border border-orange-500/40 transition cursor-pointer"
+                                    >
+                                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                        <span>Przelosuj Upała</span>
+                                    </button>
                                 </div>
                                 <blockquote class="font-serif text-lg sm:text-xl text-red-950 font-medium leading-relaxed italic">
                                     „${formatQuoteText(pair.upal)}”
@@ -759,12 +903,12 @@ Zasady:
                             </div>
                             <div class="relative z-10 mt-5 pt-3 border-t border-red-800/20 flex items-center justify-between">
                                 <span class="inline-flex items-center gap-1 text-xs text-red-950 font-bold">
-                                    <i data-lucide="flame" class="w-3.5 h-3.5 text-red-600"></i>
+                                    <i data-lucide="flame" class="w-3.5 h-3.5 text-red-700"></i>
                                     +45°C • Żar i ogień
                                 </span>
                                 <button 
                                     type="button" 
-                                    class="copy-btn inline-flex items-center gap-1.5 text-xs font-semibold text-red-950 hover:text-white px-2.5 py-1.5 rounded-lg bg-orange-300/70 hover:bg-red-700 border border-orange-500/40 transition cursor-pointer"
+                                    class="copy-btn inline-flex items-center gap-1.5 text-xs font-semibold text-red-950 hover:text-white px-2.5 py-1.5 rounded-lg bg-amber-200/80 hover:bg-red-700 border border-orange-500/40 transition cursor-pointer"
                                     data-side="Upał"
                                     data-text="${escapeHTML(pair.upal)}"
                                 >
@@ -780,11 +924,10 @@ Zasady:
                 quotesContainer.appendChild(card);
             });
 
-            // Re-initialize Lucide icons for newly added DOM elements
             lucide.createIcons();
         }
 
-        // Event Delegation for Copy & Delete Buttons
+        // Event Delegation for Copy, Regenerate & Delete Buttons
         quotesContainer.addEventListener('click', (e) => {
             const copyBtn = e.target.closest('.copy-btn');
             if (copyBtn) {
@@ -794,11 +937,46 @@ Zasady:
                 return;
             }
 
+            const regenBtn = e.target.closest('.regen-btn');
+            if (regenBtn) {
+                const id = regenBtn.getAttribute('data-regen-id');
+                regenerateUpalQuote(id, regenBtn);
+                return;
+            }
+
             const deleteBtn = e.target.closest('.delete-btn');
             if (deleteBtn) {
                 const id = deleteBtn.getAttribute('data-delete-id');
                 deleteQuote(id);
             }
+        });
+
+        // Search & Filter Listeners
+        searchInput.addEventListener('input', () => {
+            searchQuery = searchInput.value;
+            clearSearchBtn.classList.toggle('hidden', !searchQuery.trim());
+            renderQuotes();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            searchQuery = '';
+            clearSearchBtn.classList.add('hidden');
+            renderQuotes();
+            searchInput.focus();
+        });
+
+        filterButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                activeFilter = btn.getAttribute('data-filter') || 'all';
+                filterButtons.forEach((b) => {
+                    const isActive = b === btn;
+                    b.className = isActive
+                        ? 'filter-btn px-3 py-1.5 rounded-lg bg-slate-800 text-white shadow-sm transition cursor-pointer'
+                        : 'filter-btn px-3 py-1.5 rounded-lg text-slate-700 hover:bg-slate-200/70 transition cursor-pointer';
+                });
+                renderQuotes();
+            });
         });
 
         // Handle Form Submission
